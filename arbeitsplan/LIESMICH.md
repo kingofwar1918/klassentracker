@@ -20,6 +20,23 @@ Beamer direkt öffnen: `…/arbeitsplan/?beamer=1`
 
 **Links in «Mein Plan»:** Steht bei einem Auftrag unter «Wo» das Wort `App`, erscheint ein Knopf «🔎 Bericht-Detektiv öffnen» (https://kingofwar1918.github.io/bericht-detektiv/). Steht unter «Wo» eine Adresse (`https://…`), wird sie ebenfalls zum Knopf. Weitere Stichwörter in `index.html` bei `CONFIG.links`.
 
+## Plan-Update 22.11.2026 (DL01 bis DL13)
+
+DL06 (Mi 25.11.) ist neu: gemeinsamer Einstieg «Wortfeld-Staffel» mit Pantomime (sagen, gehen, sehen), dann zwei Gruppen. Wer den KI-Workshop noch nicht hatte (5 Lernende, Stand DL05 «offen»), macht den KI-Workshop 2 (Prompt-Wand); in DL05 fällt der offene KI-Auftrag für sie weg. Wer den KI-Workshop schon gemacht hat (4 Lernende), macht Posten 2 (W-Fragen) und arbeitet am Dossier Rechtschreibung und Leserätsel; in DL05 fällt der offene Posten 2 für sie weg. Danach alle zusammen: Einführung Zeugen-Puzzle 4.1, dann zu zweit. Neu gibt es DL07 am Freitag 27.11. (Wortschatz R5, Brücke Beobachtung oder Meinung, 4.3 Berichte im Beruf, 4.2 Unfallbericht, Puffer 4.4). Austausch Unfallberichte, 5.1, 5.2, Bonus 5.6 und App kommen an den Anfang bzw. vor den Puffer von DL08 (02.12.). Alle späteren DL rücken eine Nummer nach hinten, die Daten bleiben:
+
+| DL | Datum | Thema |
+|---|---|---|
+| DL06 | 25.11.2026 | Bericht VI: Wortfelder, KI-Workshop 2, Zeugen-Puzzle |
+| DL07 | 27.11.2026 (Fr) | Bericht VII: Berichte im Beruf |
+| DL08 | 02.12.2026 | Anleitung II: Eigene Anleitung |
+| DL09 | 09.12.2026 | Repetition und Probeprüfung |
+| DL10 | 16.12.2026 | Prüfung und Comics lesen |
+| DL11 | 06.01.2027 | Bildergeschichte und Comic |
+| DL12 | 13.01.2027 | Lernbericht |
+| DL13 | 20.01.2027 | Rückblick und Abschluss |
+
+**Anwenden (einmalig):** Lehrperson anmelden → Bearbeiten → Karte «Plan-Update 22.11.2026» → «Sicherung herunterladen und Update anwenden». Die App lädt zuerst eine Sicherung herunter und schreibt dann Aufträge, Stand, Hausaufgaben, «Das kann ich heute» und FLK um. Danach verschwindet die Karte. Die Vorlage in `index.html` entspricht dem Plan nach dem Update; ein vierter Eintrag in einem Auftrag («nur», z.B. `["s3", "s4"]`) teilt ihn nur diesen Lernenden zu.
+
 ## Plan-Update 16.11.2026 (DL01–DL12)
 
 DL05 (Mi 18.11.) ist neu: Wortschatz R4, KI-Workshop (30', zwei Gruppen), Posten 2 W-Fragen aus dem Teamteaching, Arbeitsplan, Rückmeldung zum Bericht. Die nicht behandelten Aufträge der bisherigen DL05 (Zeugen-Puzzle, Unfallbericht, R5, Bild-Anleitung …) stehen in DL06 (25.11.). Alle späteren DL rücken eine DL nach hinten:
