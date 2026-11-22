@@ -485,7 +485,7 @@ const DATEN = {
       flk: [],
       auftraege: [   // [Art, Auftrag, Wo]   Art: "P" = Pflicht (allen zugeteilt), "Z" = ★ Zusatz, "Puffer"
         ["P", "Brücke: Beobachtung oder Meinung? Aufstehen oder sitzen bleiben", "Folie"],
-        ["P", "Wortschatz R5: Reihenfolgewörter", "AB 3, R5 · Version B: auch S. 14"],
+        ["P", "Wortschatz R6: Werkzeug- und Berufswörter", "AB 3, R6 · Version B: auch S. 14"],
         ["P", "Berichte im Beruf: Beruf wählen (a, b oder c), Sätze finden, die nicht hineingehören", "DOS 1, 4.3"],
         ["P", "Austausch zu zweit: Welche Sätze gehören nicht hinein?", ""],
         ["P", "Unfallbericht schreiben", "DOS 1, 4.2"],
@@ -501,7 +501,7 @@ const DATEN = {
       auftraege: [   // [Art, Auftrag, Wo]   Art: "P" = Pflicht (allen zugeteilt), "Z" = ★ Zusatz, "Puffer"
         ["P", "Brücke: Fehler-Anleitung korrigieren", "Folie"],
         ["P", "Austausch zu zweit: Unfallberichte prüfen", ""],
-        ["P", "Wortschatz R6: Werkzeug- und Berufswörter", "AB 3, R6 · Version B: auch S. 14"],
+        ["P", "Wortschatz R5: Reihenfolgewörter", "AB 3, R5 · Version B: auch S. 14"],
         ["P", "Bild-Anleitung: Bilder nummerieren", "DOS 2, 5.1"],
         ["P", "Reihenfolgewörter einsetzen", "DOS 2, 5.2"],
         ["P", "Sätze in Befehlsform schreiben", "DOS 2, 5.3"],
@@ -1788,9 +1788,10 @@ function update1611P1Karte() {
 // ---------- Einmal-Update 22.11.2026: DL06 neu (Gruppen), neue DL07 am Freitag 27.11., DL07-DL12 → DL08-DL13 ----------
 // DL06 (Mi 25.11.): gemeinsamer Einstieg (Wortfeld-Staffel), dann zwei Gruppen: KI-Workshop 2 für alle ohne
 // KI-Workshop, Posten 2 sowie Rechtschreibdossier und Leserätsel für alle mit KI-Workshop; danach gemeinsam
-// Einführung 4.1 Zeugen-Puzzle, dann zu zweit. DL07 (Fr 27.11.) neu: Wortschatz R5, 4.3 Berichte im Beruf,
+// Einführung 4.1 Zeugen-Puzzle, dann zu zweit. DL07 (Fr 27.11.) neu: Wortschatz R6, 4.3 Berichte im Beruf,
 // 4.2 Unfallbericht. Was in DL06 keinen Platz mehr hat (Austausch Unfallberichte, 5.1, 5.2, Bonus, App),
-// kommt an den Anfang von DL08 (02.12.). Stand, «Das kann ich heute» und FLK wandern mit.
+// kommt an den Anfang von DL08 (02.12.). Wortschatz: R6 (Berufswörter: Handwerk, Kita, Heim wie 4.3 a, b, c)
+// kommt in DL07, R5 (Reihenfolgewörter) in DL08 direkt vor 5.2. Stand, «Das kann ich heute» und FLK wandern mit.
 const UPDATE_2211 = {
   altesThema06: "Unfallbericht und Anleitung I",
   ki: ["s3", "s4", "s7", "s8", "s9"],          // noch ohne KI-Workshop (Stand DL05 «offen»)
@@ -1816,11 +1817,12 @@ const UPDATE_2211 = {
     ["n1127b43", "P", "Berichte im Beruf: Beruf wählen (a, b oder c), Sätze finden, die nicht hineingehören", "DOS 1, 4.3", "alle"],
     ["n1127aus", "P", "Austausch zu zweit: Welche Sätze gehören nicht hinein?", "", "alle"],
   ],
-  nach07: ["a02", "amvz1d4oiubm", "amvz1d4okpip"],   // aus DL06: R5, Unfallbericht 4.2, Rapport 4.4 (Puffer)
-  reihenfolge07: ["n1127br", "a02", "n1127b43", "n1127aus", "amvz1d4oiubm", "amvz1d4okpip"],
-  nach08: [["amvz1d4oje17", "amvz1d4oje17"], ["a03", "m1122a03"], ["a04", "m1122a04"], ["a09", "m1122a09"], ["a10", "m1122a10"]],
-  // Reihenfolge in DL08 (bisher DL07): Brücke, Austausch Unfallberichte, R6, 5.1, 5.2, dann wie bisher, Bonus/App vor dem Puffer
-  vorne08: ["a01", "amvz1d4oje17", "a02", "m1122a03", "m1122a04"],
+  nach07: ["amvz1d4oiubm", "amvz1d4okpip"],   // aus DL06: Unfallbericht 4.2, Rapport 4.4 (Puffer)
+  r6: ["a02", "m1122r6", "Wortschatz R6"],     // aus DL08 (bisher DL07) in DL07
+  reihenfolge07: ["n1127br", "m1122r6", "n1127b43", "n1127aus", "amvz1d4oiubm", "amvz1d4okpip"],
+  nach08: [["amvz1d4oje17", "amvz1d4oje17"], ["a02", "m1122r5"], ["a03", "m1122a03"], ["a04", "m1122a04"], ["a09", "m1122a09"], ["a10", "m1122a10"]],
+  // Reihenfolge in DL08 (bisher DL07): Brücke, Austausch Unfallberichte, R5, 5.1, 5.2, dann wie bisher, Bonus/App vor dem Puffer
+  vorne08: ["a01", "amvz1d4oje17", "m1122r5", "m1122a03", "m1122a04"],
   hinten08: ["m1122a09", "m1122a10"],
   ziele: { DL07: "DL08", DL08: "DL09", DL09: "DL10", DL10: "DL11", DL11: "DL12", DL12: "DL13" },
 };
@@ -1867,8 +1869,12 @@ function update2211Aenderungen(d) {
   for (const [aid, a] of Object.entries(a06)) { auf06[aid] = Object.assign(a, { ord: ++n }); }   // Unerwartetes bleibt hinten
   dls.DL06 = Object.assign(dls.DL06 || {}, { ord: 6, datum: U.dl06.datum, thema: U.dl06.thema, ziel: U.dl06.ziel, auftraege: auf06 });
   for (const aid of Object.keys(stand.DL06 || {})) if (!auf06[aid]) delete stand.DL06[aid];
-  // 5. DL07 Freitag neu
+  // 5. DL07 Freitag neu (R6 aus DL08 holt sich DL07 samt Stand)
   const auf07 = {};
+  { const [aid, neuId, anfang] = U.r6, a08 = (dls.DL08 && dls.DL08.auftraege) || {}, s08 = stand.DL08 || {};
+    if (a08[aid] && (a08[aid].text || "").startsWith(anfang)) {
+      auf07[neuId] = a08[aid]; delete a08[aid];
+      if (s08[aid]) { stand.DL07 = stand.DL07 || {}; stand.DL07[neuId] = s08[aid]; delete s08[aid]; } } }
   for (const [id, art, text, wo, wer] of U.neu07) { auf07[id] = { art, text, wo }; setzeStand("DL07", id, gruppe(wer)); }
   for (const [aid, a, s] of nach07) { if (!a) continue; auf07[aid] = a; if (s) { stand.DL07 = stand.DL07 || {}; stand.DL07[aid] = s; } }
   U.reihenfolge07.forEach((aid, i) => { if (auf07[aid]) auf07[aid].ord = i + 1; });
@@ -1899,7 +1905,7 @@ function update2211Karte() {
   return el("div", { class: "karte" }, el("h2", {}, "Plan-Update 22.11.2026"),
     el("p", {}, "DL06 (Mi 25.11.): Einstieg «Wortfeld-Staffel» für alle; dann KI-Workshop 2 für die 5 Lernenden ohne KI-Workshop (in DL05 fällt ihr offener KI-Auftrag weg) "
       + "und Posten 2 plus Dossier Rechtschreibung und Leserätsel für die 4 mit KI-Workshop (in DL05 fällt ihr offener Posten 2 weg); danach Zeugen-Puzzle 4.1 für alle. "
-      + "Neu DL07 am Freitag 27.11.: Wortschatz R5, 4.3 Berichte im Beruf, 4.2 Unfallbericht. Austausch Unfallberichte, 5.1, 5.2, Bonus und App kommen in DL08 (02.12.). "
+      + "Neu DL07 am Freitag 27.11.: Wortschatz R6 (Berufswörter), 4.3 Berichte im Beruf, 4.2 Unfallbericht. Austausch Unfallberichte, R5, 5.1, 5.2, Bonus und App kommen in DL08 (02.12.). "
       + "Alle späteren DL rücken eine Nummer nach hinten (bis DL13), die Daten bleiben. Stand und Hausaufgaben wandern mit."),
     el("button", { class: "primaer", onclick: update2211Anwenden }, "Sicherung herunterladen und Update anwenden"));
 }
