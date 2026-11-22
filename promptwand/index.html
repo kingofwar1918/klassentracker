@@ -99,9 +99,9 @@ const AUFGABEN = [
     bsp: ["Ich bin in der Oberstufe. Nächste Woche gehe ich schnuppern.", "Gib mir 5 Tipps für den ersten Tag.", "Schreibe einfach. Als Liste. Mit einem Beispiel."] },
   { id: "pruefung", titel: "Prüfung", text: "Ich will gut für eine Prüfung lernen.",
     bsp: ["Ich bin in der Oberstufe. In 1 Woche habe ich eine Prüfung.", "Mach mir einen Lernplan für 5 Tage.", "Schreibe einfach. Pro Tag höchstens 2 Sätze."] },
-  { id: "eigene", titel: "Eigene Aufgabe", text: "Ich habe eine eigene Aufgabe.",
-    bsp: ["Ich bin … Ich möchte …", "Erkläre mir … / Schreibe mir … / Gib mir …", "Schreibe einfach. Höchstens 5 Punkte."] },
 ];
+// «Eigene Aufgabe» entfernt (22.11.2026): nur noch die drei vorgegebenen Aufgaben.
+const BSP_ALLGEMEIN = ["Ich bin … Ich möchte …", "Erkläre mir … / Schreibe mir … / Gib mir …", "Schreibe einfach. Höchstens 5 Punkte."];
 const TIERE = ["🦊 Fuchs", "🐻 Bär", "🦉 Eule", "🐼 Panda", "🐯 Tiger", "🦁 Löwe", "🐸 Frosch", "🐧 Pinguin",
   "🐙 Krake", "🐢 Schildkröte", "🦈 Hai", "🐝 Biene", "🦋 Falter", "🐬 Delfin", "🦒 Giraffe", "🐘 Elefant",
   "🦔 Igel", "🦜 Papagei", "🐺 Wolf", "🦩 Flamingo", "🐨 Koala", "🦦 Otter", "🐿️ Hörnchen", "🦓 Zebra"];
@@ -238,6 +238,7 @@ async function holen() {
 let entwurfFokus = null;
 function ansichtSchueler() {
   const k = meineKarte();
+  if (k.aufgabe && !aufgabeVon(k.aufgabe)) { k.aufgabe = ""; speichereKarte(k); }   // z.B. alte Wahl «eigene»
   document.getElementById("kopfTier").textContent = "Du bist: " + k.tier;
   const online = Z.wand[k.id] || null;
   const out = [];
@@ -248,9 +249,7 @@ function ansichtSchueler() {
     el("div", { class: "aufgaben" }, AUFGABEN.map((a) => el("button", {
       class: "aufgabe" + (k.aufgabe === a.id ? " gewaehlt" : ""), "data-aufgabe": a.id,
       onclick: () => { k.aufgabe = a.id; speichereKarte(k); zeichnen(true); } }, el("b", { text: a.titel }), a.text))),
-    k.aufgabe === "eigene" ? el("div", { style: "margin-top:10px" },
-      el("input", { type: "text", maxlength: "60", placeholder: "Meine Aufgabe in 3 bis 6 Wörtern", value: k.eigene,
-        oninput: (e) => { k.eigene = e.target.value; speichereKarte(k); } })) : null));
+    null));
 
   // Schritt 2: Prompt 1
   if (k.aufgabe) {
@@ -271,7 +270,7 @@ function ansichtSchueler() {
   if (k.aufgabe && online && online.v1) {
     if (Z.phase !== 2) out.push(el("section", { class: "karte gesperrt" }, el("b", { text: "3  Prompt 2" }), " kommt gleich. Schau zuerst mit allen an die Wand."));
     else {
-      const bsp = (aufgabeVon(k.aufgabe) || AUFGABEN[3]).bsp;
+      const bsp = (aufgabeVon(k.aufgabe) || { bsp: BSP_ALLGEMEIN }).bsp;
       const vor = el("div", { class: "vorschau", id: "vorschau", text: prompt2(k) || "…" });
       const teile = TEILE.map((t, i) => {
         const inp = el("textarea", { id: "teil_" + t.k, maxlength: "200", placeholder: "z.B. " + bsp[i], style: "min-height:70px" });

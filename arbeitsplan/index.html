@@ -341,8 +341,9 @@ const CONFIG = {
 
 /* ========================================================================
    1. INHALT — Vorlage aus «Arbeitsplan_Textproduktion_KK9» (Blatt
-   Einstellungen), Stand 16.11.2026 nach dem Plan-Update (DL01–DL12, wie in
-   der Datenbank). Wird nur beim ersten Einrichten in die Datenbank geladen;
+   Einstellungen), Stand 22.11.2026 nach dem Plan-Update (DL01 bis DL13, wie in
+   der Datenbank). Ein vierter Eintrag in einem Auftrag («nur») teilt ihn nur
+   diesen Lernenden zu (z.B. ["s3", "s4"]); ohne ihn gilt «P» für alle. Wird nur beim ersten Einrichten in die Datenbank geladen;
    danach änderst du Aufträge direkt in der App (Bereich «Bearbeiten»).
    ======================================================================== */
 const DATEN = {
@@ -451,10 +452,10 @@ const DATEN = {
       dl: "DL05", datum: "18.11.2026", thema: "Bericht V: Prüfen, verbessern, KI-Workshop",
       ziel: "Ich kann einen Bericht mit der Checkliste prüfen und meinen eigenen Bericht verbessern.",
       flk: [],
-      auftraege: [   // [Art, Auftrag, Wo]   Art: "P" = Pflicht (allen zugeteilt), "Z" = ★ Zusatz, "Puffer"
+      auftraege: [   // [Art, Auftrag, Wo, nur]   Art: "P" = Pflicht (allen bzw. «nur» zugeteilt), "Z" = ★ Zusatz, "Puffer"
         ["P", "Wortschatz R4: Unfall- und Polizeiwörter (aus DL 4)", "AB 3, R4 · Version B: auch S. 13"],
-        ["P", "KI-Workshop (30'): der KI einen klaren Auftrag geben und ihre Antwort prüfen", "AB 6, AB 7"],
-        ["P", "Posten 2: W-Fragen in einem Bericht finden (Text 2)", "Stationsblatt S. 3-4"],
+        ["P", "KI-Workshop (30'): der KI einen klaren Auftrag geben und ihre Antwort prüfen", "AB 6, AB 7", ["s1", "s2", "s5", "s6"]],
+        ["P", "Posten 2: W-Fragen in einem Bericht finden (Text 2)", "Stationsblatt S. 3-4", ["s3", "s4", "s7", "s8", "s9"]],
         ["P", "Arbeitsplan: zuerst Korrekturen, dann nächstes Kästchen der Laufkarte", "Laufkarte"],
         ["P", "Rückmeldung zum Bericht: 3 Stellen verbessern (andere Farbe)", "Rückmeldung"],
         ["Z", "Reporterteam: Redaktion und Aushang (Schritt 5)", "Reporter-Blatt S. 5"],
@@ -464,31 +465,45 @@ const DATEN = {
       ],
     },
     {
-      dl: "DL06", datum: "25.11.2026", thema: "Unfallbericht und Anleitung I",
-      ziel: "Ich kann mit dem Bericht-Gerüst einen kurzen Bericht über ein Ereignis verfassen.\nIch kann eine Bild-Anleitung in nummerierte Arbeitsschritte umformen.",
+      dl: "DL06", datum: "25.11.2026", thema: "Bericht VI: Wortfelder, KI-Workshop 2, Zeugen-Puzzle",
+      ziel: "Ich kann aus drei Zeugenaussagen die Antworten auf die W-Fragen sammeln.",
+      flk: [],
+      auftraege: [   // [Art, Auftrag, Wo, nur]   Art: "P" = Pflicht (allen bzw. «nur» zugeteilt), "Z" = ★ Zusatz, "Puffer"
+        ["P", "Einstieg: Wortfeld-Staffel und Pantomime (sagen, gehen, sehen)", "Wandtafel · Wortfeld-Karte"],
+        ["P", "KI-Workshop 2 (30'): Prompt-Wand, Prompt 1 und Prompt 2", "Prompt-Karte", ["s3", "s4", "s7", "s8", "s9"]],
+        ["P", "Posten 2: W-Fragen in einem Bericht finden (Text 2)", "Stationsblatt S. 3-4", ["s1", "s2", "s5", "s6"]],
+        ["P", "Dossier Rechtschreibung und Leserätsel: am nächsten Kapitel weiterarbeiten", "DOS RS", ["s1", "s2", "s5", "s6"]],
+        ["P", "Zeugen-Puzzle: Einführung gemeinsam, dann zu zweit", "DOS 1, 4.1"],
+        ["Puffer", "Puffer-Box (Stufe 1 bis 3)", ""],
+      ],
+      hausaufgaben: [   // [Auftrag, auf wann, für alle zugeteilt?]
+      ],
+    },
+    {
+      dl: "DL07", datum: "27.11.2026", thema: "Bericht VII: Berichte im Beruf (Freitag)",
+      ziel: "Ich kann in einem Bericht Beobachtungen und Meinungen unterscheiden.",
       flk: [],
       auftraege: [   // [Art, Auftrag, Wo]   Art: "P" = Pflicht (allen zugeteilt), "Z" = ★ Zusatz, "Puffer"
-        ["P", "Brücke: Gerüst repetieren", "Wandtafel"],
-        ["P", "Zeugen-Puzzle zu zweit", "DOS 1, 4.1"],
-        ["P", "Unfallbericht schreiben", "DOS 1, 4.2"],
-        ["P", "Austausch zu zweit: Unfallberichte prüfen", ""],
+        ["P", "Brücke: Beobachtung oder Meinung? Aufstehen oder sitzen bleiben", "Folie"],
         ["P", "Wortschatz R5: Reihenfolgewörter", "AB 3, R5 · Version B: auch S. 14"],
-        ["P", "Bild-Anleitung: Bilder nummerieren", "DOS 2, 5.1"],
-        ["P", "Reihenfolgewörter einsetzen", "DOS 2, 5.2"],
-        ["Z", "Bonus: Anleitungs-Würfel schriftlich oder Bild-Anleitung zeichnen", "DOS 2, 5.6 / AB 1"],
-        ["Z", "App: Anleitung ordnen", "App"],
+        ["P", "Berichte im Beruf: Beruf wählen (a, b oder c), Sätze finden, die nicht hineingehören", "DOS 1, 4.3"],
+        ["P", "Austausch zu zweit: Welche Sätze gehören nicht hinein?", ""],
+        ["P", "Unfallbericht schreiben", "DOS 1, 4.2"],
         ["Puffer", "Eigenen Rapport schreiben", "DOS 1, 4.4"],
       ],
       hausaufgaben: [   // [Auftrag, auf wann, für alle zugeteilt?]
       ],
     },
     {
-      dl: "DL07", datum: "02.12.2026", thema: "Anleitung II: Eigene Anleitung",
+      dl: "DL08", datum: "02.12.2026", thema: "Anleitung II: Eigene Anleitung",
       ziel: "Ich kann eine eigene Anleitung in nummerierten Schritten verfassen.",
       flk: [],
       auftraege: [   // [Art, Auftrag, Wo]   Art: "P" = Pflicht (allen zugeteilt), "Z" = ★ Zusatz, "Puffer"
         ["P", "Brücke: Fehler-Anleitung korrigieren", "Folie"],
+        ["P", "Austausch zu zweit: Unfallberichte prüfen", ""],
         ["P", "Wortschatz R6: Werkzeug- und Berufswörter", "AB 3, R6 · Version B: auch S. 14"],
+        ["P", "Bild-Anleitung: Bilder nummerieren", "DOS 2, 5.1"],
+        ["P", "Reihenfolgewörter einsetzen", "DOS 2, 5.2"],
         ["P", "Sätze in Befehlsform schreiben", "DOS 2, 5.3"],
         ["P", "Puzzle-Anleitung Papierflieger ordnen", "DOS 2, 5.4"],
         ["P", "Zu zweit nach Anleitung falten", "DOS 2, 5.5"],
@@ -499,6 +514,8 @@ const DATEN = {
         ["P", "Anleitung überarbeiten", "DOS 2, 6.5"],
         ["P", "Erkläre es einfach (ELI5)", "DOS 2, 6.6 / AB 4"],
         ["P", "LZ-Blatt lesen und besprechen", "LZ-Blatt"],
+        ["Z", "Bonus: Anleitungs-Würfel schriftlich oder Bild-Anleitung zeichnen", "DOS 2, 5.6 / AB 1"],
+        ["Z", "App: Anleitung ordnen", "App"],
         ["Puffer", "Puffer-Box: Anleitungs-Würfel, Leserätsel", "Puffer-Box"],
       ],
       hausaufgaben: [   // [Auftrag, auf wann, für alle zugeteilt?]
@@ -506,7 +523,7 @@ const DATEN = {
       ],
     },
     {
-      dl: "DL08", datum: "09.12.2026", thema: "Repetition und Probeprüfung",
+      dl: "DL09", datum: "09.12.2026", thema: "Repetition und Probeprüfung",
       ziel: "",
       flk: [
         "LZ1: Ich kann in einem Bericht die W-Fragen und die drei Teile markieren.",
@@ -533,7 +550,7 @@ const DATEN = {
       ],
     },
     {
-      dl: "DL09", datum: "16.12.2026", thema: "Prüfung und Comics lesen",
+      dl: "DL10", datum: "16.12.2026", thema: "Prüfung und Comics lesen",
       ziel: "Ich kann die Elemente eines Comics beschriften.",
       flk: [],
       auftraege: [   // [Art, Auftrag, Wo]   Art: "P" = Pflicht (allen zugeteilt), "Z" = ★ Zusatz, "Puffer"
@@ -549,7 +566,7 @@ const DATEN = {
       ],
     },
     {
-      dl: "DL10", datum: "06.01.2027", thema: "Bildergeschichte und Comic",
+      dl: "DL11", datum: "06.01.2027", thema: "Bildergeschichte und Comic",
       ziel: "Ich kann zu einer Bilderfolge eine Geschichte in sinnvoller Reihenfolge schreiben.",
       flk: [],
       auftraege: [   // [Art, Auftrag, Wo]   Art: "P" = Pflicht (allen zugeteilt), "Z" = ★ Zusatz, "Puffer"
@@ -566,7 +583,7 @@ const DATEN = {
       ],
     },
     {
-      dl: "DL11", datum: "13.01.2027", thema: "Lernbericht",
+      dl: "DL12", datum: "13.01.2027", thema: "Lernbericht",
       ziel: "Ich kann in einem Lernbericht beschreiben, was mir gelungen ist und was schwierig war.",
       flk: [],
       auftraege: [   // [Art, Auftrag, Wo]   Art: "P" = Pflicht (allen zugeteilt), "Z" = ★ Zusatz, "Puffer"
@@ -579,7 +596,7 @@ const DATEN = {
       ],
     },
     {
-      dl: "DL12", datum: "20.01.2027", thema: "Rückblick und Abschluss",
+      dl: "DL13", datum: "20.01.2027", thema: "Rückblick und Abschluss",
       ziel: "Ich kann im Partnergespräch meinen besten Text mit zwei Kriterien beurteilen.",
       flk: [],
       auftraege: [   // [Art, Auftrag, Wo]   Art: "P" = Pflicht (allen zugeteilt), "Z" = ★ Zusatz, "Puffer"
@@ -1245,10 +1262,11 @@ function ausVorlage() {
   DATEN.vorlage.forEach((d, i) => {
     const dl = { ord: i + 1, datum: d.datum || "", thema: d.thema || "", ziel: d.ziel || "", auftraege: {}, hausaufgaben: {} };
     if (d.flk && d.flk.length) { dl.flk = {}; d.flk.forEach((t, j) => { dl.flk["lz" + (j + 1)] = t; }); }
-    d.auftraege.forEach(([art, text, wo], j) => {
+    d.auftraege.forEach(([art, text, wo, nur], j) => {
       const aid = "a" + String(j + 1).padStart(2, "0");
       dl.auftraege[aid] = { ord: j + 1, art, text, wo: wo || "" };
-      if (art === "P") { stand[d.dl] = stand[d.dl] || {}; stand[d.dl][aid] = {}; Object.keys(lernende).forEach(s => { stand[d.dl][aid][s] = "offen"; }); }
+      const wer = (nur || Object.keys(lernende)).filter(s => lernende[s]);
+      if (art === "P" && wer.length) { stand[d.dl] = stand[d.dl] || {}; stand[d.dl][aid] = {}; wer.forEach(s => { stand[d.dl][aid][s] = "offen"; }); }
     });
     d.hausaufgaben.forEach(([text, bis, alle], j) => {
       const h = { ord: j + 1, text, bis: bis || "" };
@@ -1767,6 +1785,125 @@ function update1611P1Karte() {
     el("button", { class: "primaer", onclick: update1611P1Anwenden }, "Sicherung herunterladen und Posten 1 entfernen"));
 }
 
+// ---------- Einmal-Update 22.11.2026: DL06 neu (Gruppen), neue DL07 am Freitag 27.11., DL07-DL12 → DL08-DL13 ----------
+// DL06 (Mi 25.11.): gemeinsamer Einstieg (Wortfeld-Staffel), dann zwei Gruppen: KI-Workshop 2 für alle ohne
+// KI-Workshop, Posten 2 sowie Rechtschreibdossier und Leserätsel für alle mit KI-Workshop; danach gemeinsam
+// Einführung 4.1 Zeugen-Puzzle, dann zu zweit. DL07 (Fr 27.11.) neu: Wortschatz R5, 4.3 Berichte im Beruf,
+// 4.2 Unfallbericht. Was in DL06 keinen Platz mehr hat (Austausch Unfallberichte, 5.1, 5.2, Bonus, App),
+// kommt an den Anfang von DL08 (02.12.). Stand, «Das kann ich heute» und FLK wandern mit.
+const UPDATE_2211 = {
+  altesThema06: "Unfallbericht und Anleitung I",
+  ki: ["s3", "s4", "s7", "s8", "s9"],          // noch ohne KI-Workshop (Stand DL05 «offen»)
+  posten: ["s1", "s2", "s5", "s6"],            // KI-Workshop gemacht (Stand DL05 «kontrolliert»)
+  // DL05: diese Zuteilungen fallen weg, weil der Auftrag in DL06 neu zugeteilt ist (nur wenn noch «offen»)
+  dl05Weg: [["n1116ki", ["s3", "s4", "s7", "s8", "s9"]], ["n1116p2", ["s1", "s2", "s5", "s6"]]],
+  dl06: { datum: "25.11.2026", thema: "Bericht VI: Wortfelder, KI-Workshop 2, Zeugen-Puzzle",
+          ziel: "Ich kann aus drei Zeugenaussagen die Antworten auf die W-Fragen sammeln." },
+  neu06: [   // [ID, Art, Auftrag, Wo, zugeteilt: "alle" | Liste]
+    ["n1125ein", "P", "Einstieg: Wortfeld-Staffel und Pantomime (sagen, gehen, sehen)", "Wandtafel · Wortfeld-Karte", "alle"],
+    ["n1125ki", "P", "KI-Workshop 2 (30'): Prompt-Wand, Prompt 1 und Prompt 2", "Prompt-Karte", "ki"],
+    ["n1125p2", "P", "Posten 2: W-Fragen in einem Bericht finden (Text 2)", "Stationsblatt S. 3-4", "posten"],
+    ["n1125rs", "P", "Dossier Rechtschreibung und Leserätsel: am nächsten Kapitel weiterarbeiten", "DOS RS", "posten"],
+    ["n1125pb", "Puffer", "Puffer-Box (Stufe 1 bis 3)", "", null],
+  ],
+  zeugen: ["amvz1d4ogkee", "Zeugen-Puzzle: Einführung gemeinsam, dann zu zweit", "DOS 1, 4.1"],
+  reihenfolge06: ["n1125ein", "n1125ki", "n1125p2", "n1125rs", "amvz1d4ogkee", "n1125pb"],
+  loeschen06: ["a01"],                               // Brücke: Gerüst repetieren (ersetzt durch den Einstieg)
+  dl07: { datum: "27.11.2026", thema: "Bericht VII: Berichte im Beruf (Freitag)",
+          ziel: "Ich kann in einem Bericht Beobachtungen und Meinungen unterscheiden." },
+  neu07: [
+    ["n1127br", "P", "Brücke: Beobachtung oder Meinung? Aufstehen oder sitzen bleiben", "Folie", "alle"],
+    ["n1127b43", "P", "Berichte im Beruf: Beruf wählen (a, b oder c), Sätze finden, die nicht hineingehören", "DOS 1, 4.3", "alle"],
+    ["n1127aus", "P", "Austausch zu zweit: Welche Sätze gehören nicht hinein?", "", "alle"],
+  ],
+  nach07: ["a02", "amvz1d4oiubm", "amvz1d4okpip"],   // aus DL06: R5, Unfallbericht 4.2, Rapport 4.4 (Puffer)
+  reihenfolge07: ["n1127br", "a02", "n1127b43", "n1127aus", "amvz1d4oiubm", "amvz1d4okpip"],
+  nach08: [["amvz1d4oje17", "amvz1d4oje17"], ["a03", "m1122a03"], ["a04", "m1122a04"], ["a09", "m1122a09"], ["a10", "m1122a10"]],
+  // Reihenfolge in DL08 (bisher DL07): Brücke, Austausch Unfallberichte, R6, 5.1, 5.2, dann wie bisher, Bonus/App vor dem Puffer
+  vorne08: ["a01", "amvz1d4oje17", "a02", "m1122a03", "m1122a04"],
+  hinten08: ["m1122a09", "m1122a10"],
+  ziele: { DL07: "DL08", DL08: "DL09", DL09: "DL10", DL10: "DL11", DL11: "DL12", DL12: "DL13" },
+};
+function update2211Noetig(d) {
+  const dl = d && d.plan && d.plan.dls;
+  return !!(dl && dl.DL06 && dl.DL06.thema === UPDATE_2211.altesThema06 && !dl.DL13 && dl.DL12);
+}
+/* Reine Funktion: liefert die Änderungen für schreibeMehrere (Pfade relativ zu «oeffentlich»). */
+function update2211Aenderungen(d) {
+  const U = UPDATE_2211, kopie = o => JSON.parse(JSON.stringify(o || {}));
+  const alt = kopie(d.plan.dls), altStand = kopie(d.stand);
+  const proDl = { stand: altStand, ziel: kopie(d.ziel), flk: kopie(d.flk) };
+  const lernende = Object.keys((d.plan && d.plan.lernende) || {});
+  const gruppe = g => g === "alle" ? lernende : g === "ki" ? U.ki : g === "posten" ? U.posten : [];
+  const dls = {}, neuProDl = { stand: {}, ziel: {}, flk: {} };
+  // 1. alles, was nicht verschoben wird, unverändert (DL01 bis DL06, eigene DL)
+  for (const [id, v] of Object.entries(alt)) if (!(id in U.ziele)) dls[id] = v;
+  for (const k of Object.keys(proDl)) for (const [id, v] of Object.entries(proDl[k])) if (!(id in U.ziele)) neuProDl[k][id] = v;
+  // 2. DL07 bis DL12 → DL08 bis DL13 (Datum bleibt, nur Nummer und Reihenfolge)
+  for (const [von, nach] of Object.entries(U.ziele)) {
+    if (!alt[von]) continue;
+    dls[nach] = Object.assign(alt[von], { ord: Number(nach.slice(2)) });
+    for (const k of Object.keys(proDl)) if (proDl[k][von]) neuProDl[k][nach] = proDl[k][von];
+  }
+  const stand = neuProDl.stand;
+  const setzeStand = (dl, aid, wer) => { if (!wer.length) return; stand[dl] = stand[dl] || {}; stand[dl][aid] = {}; wer.forEach(s => { stand[dl][aid][s] = "offen"; }); };
+  // 3. DL05: Zuteilungen, die in DL06 neu kommen, entfernen (nur «offen»)
+  for (const [aid, wer] of U.dl05Weg) {
+    const st = stand.DL05 && stand.DL05[aid]; if (!st) continue;
+    wer.forEach(s => { if (st[s] === "offen") delete st[s]; });
+  }
+  // 4. DL06 neu aufbauen; Aufträge, die wandern, samt Stand herausnehmen
+  const a06 = (dls.DL06 && dls.DL06.auftraege) || {}, s06 = stand.DL06 || {};
+  const nimm = (aid) => { const a = a06[aid], s = s06[aid]; delete a06[aid]; delete s06[aid]; return [a, s]; };
+  U.loeschen06.forEach(aid => nimm(aid));
+  const nach07 = U.nach07.map(aid => [aid, ...nimm(aid)]);
+  const nach08 = U.nach08.map(([aid, neuId]) => [neuId, ...nimm(aid)]);
+  const auf06 = {};
+  for (const [id, art, text, wo, wer] of U.neu06) { auf06[id] = { art, text, wo }; setzeStand("DL06", id, gruppe(wer)); }
+  const [zid, ztext, zwo] = U.zeugen;
+  if (a06[zid]) { auf06[zid] = Object.assign(a06[zid], { text: ztext, wo: zwo }); delete a06[zid]; }
+  U.reihenfolge06.forEach((aid, i) => { if (auf06[aid]) auf06[aid].ord = i + 1; });
+  let n = U.reihenfolge06.length;
+  for (const [aid, a] of Object.entries(a06)) { auf06[aid] = Object.assign(a, { ord: ++n }); }   // Unerwartetes bleibt hinten
+  dls.DL06 = Object.assign(dls.DL06 || {}, { ord: 6, datum: U.dl06.datum, thema: U.dl06.thema, ziel: U.dl06.ziel, auftraege: auf06 });
+  for (const aid of Object.keys(stand.DL06 || {})) if (!auf06[aid]) delete stand.DL06[aid];
+  // 5. DL07 Freitag neu
+  const auf07 = {};
+  for (const [id, art, text, wo, wer] of U.neu07) { auf07[id] = { art, text, wo }; setzeStand("DL07", id, gruppe(wer)); }
+  for (const [aid, a, s] of nach07) { if (!a) continue; auf07[aid] = a; if (s) { stand.DL07 = stand.DL07 || {}; stand.DL07[aid] = s; } }
+  U.reihenfolge07.forEach((aid, i) => { if (auf07[aid]) auf07[aid].ord = i + 1; });
+  dls.DL07 = { ord: 7, datum: U.dl07.datum, thema: U.dl07.thema, ziel: U.dl07.ziel, auftraege: auf07, hausaufgaben: {} };
+  // 6. DL08 (bisher DL07): Rest aus DL06 vorne bzw. vor dem Puffer einreihen
+  if (dls.DL08) {
+    const a08 = dls.DL08.auftraege = dls.DL08.auftraege || {};
+    for (const [neuId, a, s] of nach08) { if (!a) continue; a08[neuId] = a; if (s) { stand.DL08 = stand.DL08 || {}; stand.DL08[neuId] = s; } }
+    const vorne = U.vorne08.filter(aid => a08[aid]);
+    const hinten = U.hinten08.filter(aid => a08[aid]);
+    const mitte = Object.entries(a08).filter(([aid]) => !vorne.includes(aid) && !hinten.includes(aid))
+      .sort(([, x], [, y]) => (x.ord ?? 999) - (y.ord ?? 999)).map(([aid]) => aid);
+    const puffer = mitte.filter(aid => a08[aid].art === "Puffer"), rest = mitte.filter(aid => a08[aid].art !== "Puffer");
+    [...vorne, ...rest, ...hinten, ...puffer].forEach((aid, i) => { a08[aid].ord = i + 1; });
+  }
+  const leer = o => Object.keys(o).length ? o : null;
+  return { "plan/dls": dls, stand, ziel: leer(neuProDl.ziel), flk: leer(neuProDl.flk) };
+}
+function update2211Anwenden() {
+  frage("Plan-Update 22.11.2026 anwenden? Zuerst wird eine Sicherung heruntergeladen. Danach: DL06 (25.11.) mit Einstieg, zwei Gruppen und Zeugen-Puzzle, "
+    + "neu DL07 am Freitag 27.11., alle späteren DL eine nach hinten (bis DL13).", async () => {
+    sicherungHerunterladen();
+    const ok = await schreibeMehrere(update2211Aenderungen(Daten));
+    if (ok) { Zustand.dl = "DL06"; toast("Plan-Update angewendet: DL01 bis DL13"); zeichnen(); }
+  }, "Anwenden");
+}
+function update2211Karte() {
+  return el("div", { class: "karte" }, el("h2", {}, "Plan-Update 22.11.2026"),
+    el("p", {}, "DL06 (Mi 25.11.): Einstieg «Wortfeld-Staffel» für alle; dann KI-Workshop 2 für die 5 Lernenden ohne KI-Workshop (in DL05 fällt ihr offener KI-Auftrag weg) "
+      + "und Posten 2 plus Dossier Rechtschreibung und Leserätsel für die 4 mit KI-Workshop (in DL05 fällt ihr offener Posten 2 weg); danach Zeugen-Puzzle 4.1 für alle. "
+      + "Neu DL07 am Freitag 27.11.: Wortschatz R5, 4.3 Berichte im Beruf, 4.2 Unfallbericht. Austausch Unfallberichte, 5.1, 5.2, Bonus und App kommen in DL08 (02.12.). "
+      + "Alle späteren DL rücken eine Nummer nach hinten (bis DL13), die Daten bleiben. Stand und Hausaufgaben wandern mit."),
+    el("button", { class: "primaer", onclick: update2211Anwenden }, "Sicherung herunterladen und Update anwenden"));
+}
+
 function wechsleAnsicht(id) {
   Zustand.ansicht = id; Speicher.schreib("ansicht", id);
   zeichnen(); window.scrollTo(0, 0);
@@ -2210,7 +2347,7 @@ function ansichtLehrer() {
   else if (Zustand.regelnVeraltet) out.push(regelnKarte("veraltet"));
   if (!plan() || !plan().dls) {
     out.push(el("div", { class: "karte schmal" }, el("h2", {}, "Arbeitsplan einrichten"),
-      el("p", {}, "Die Datenbank ist noch leer. Lade den Arbeitsplan aus der Vorlage (DL01–DL12, Textproduktion HS26). Pflichtaufträge sind danach für alle «offen»."),
+      el("p", {}, "Die Datenbank ist noch leer. Lade den Arbeitsplan aus der Vorlage (DL01 bis DL13, Textproduktion HS26). Pflichtaufträge sind danach für alle «offen»."),
       el("button", { class: "primaer", onclick: () => { const v = ausVorlage(); schreibeMehrere({ plan: v.plan, stand: v.stand }); toast("Arbeitsplan geladen"); } }, "Arbeitsplan aus Vorlage laden")));
     out.push(verbindungKarte());
     return out;
@@ -2218,6 +2355,7 @@ function ansichtLehrer() {
   if (update1611Noetig(Daten)) out.push(update1611Karte());
   if (!update1611Noetig(Daten) && update1611PsNoetig(Daten)) out.push(update1611PsKarte());
   if (!update1611Noetig(Daten) && update1611PsNoetig(Daten, UPDATE_1611_P1)) out.push(update1611P1Karte());
+  if (update2211Noetig(Daten)) out.push(update2211Karte());
   out.push(dlLeiste(true));
   if (Zustand.dl && dlVon(Zustand.dl)) out.push(dlBearbeiten(Zustand.dl));
   out.push(lernendeKarte(), einstellungenKarte(), datenKarte(), verbindungKarte());
