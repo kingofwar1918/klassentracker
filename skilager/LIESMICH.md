@@ -58,6 +58,14 @@ Geprüft vor der Übergabe: Regelprüfskript ohne Fehler; im Firebase-Emulator 2
 - **Ämtli:** «ganzes Zimmer zuteilen» oder einzeln; am nächsten Tag «Vom Vortag rotieren».
 - Die Anmeldung der Leitung bleibt auf dem Gerät gespeichert, bis jemand «Abmelden» tippt. Fällt das Netz aus, zeigt die Leiteransicht den letzten Stand und liefert Appell-Häkchen nach.
 
+## Lagerleitung auf mehreren Geräten
+
+- Du kannst auf Laptop, iPad und Handy gleichzeitig angemeldet sein (Link «Lagerleitung» mit `#n=…`, damit die Namen da sind). Änderungen eines Geräts erscheinen auf den anderen nach wenigen Sekunden.
+- Gespeichert wird nur, wenn online noch der Stand liegt, auf dem das Gerät aufbaut. Ein Gerät mit altem Stand lädt still den neuen; hat es selbst ungespeicherte Änderungen, fragt es: **Online-Stand übernehmen** (empfohlen, auch beim Wegklicken) oder **Meinen Stand behalten**. Der jeweils verworfene Stand landet als Sicherung.
+- Oben rechts «nicht gespeichert» heisst: Änderungen sind noch nicht online (kein Netz oder Rückfrage offen).
+- **Sicherungen:** Einrichten → Online → «Sicherungen anzeigen». Die letzten 40 Stände (automatisch spätestens alle 10 Minuten beim Speichern, vor jedem Überschreiben, Zurückholen, Backup laden und «Alles löschen»), ohne Namen. «Zurückholen» macht einen Stand wieder zum aktuellen Plan auf allen Geräten. Die Namen ergänzt das Gerät aus dem Link oder aus seinem lokalen Namenarchiv.
+- Trotzdem nach jedem Lagertag ein Backup speichern: Die Sicherungen online verschwinden mit «Online-Daten löschen».
+
 ## Nach dem Lager
 
 Excel exportieren, Backup speichern, dann Einrichten → Online → «Online-Daten löschen». Die Datenbank ist kein Archiv.

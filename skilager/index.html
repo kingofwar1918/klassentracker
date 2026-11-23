@@ -145,6 +145,7 @@ textarea.fld{min-height:110px;font-family:ui-monospace,Menlo,Consolas,monospace;
 .tag{font-family:var(--f-display);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.05em;padding:1px 8px;border-radius:20px;border:1px solid currentColor}
 .tag.apart{color:var(--bad)} .tag.together{color:var(--ok)}
 .linkrow{display:grid;grid-template-columns:140px 1fr auto;gap:8px;align-items:center;margin-top:6px}
+.sicher{max-height:55vh;overflow:auto;margin:8px 0}.sicher .linkrow{grid-template-columns:1fr auto;border-bottom:1px solid var(--line);padding-bottom:6px}
 .linkrow code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--soft);padding:5px 8px;border-radius:6px;font-size:12.5px;min-width:0}
 pre.rules{background:var(--soft);padding:10px;border-radius:7px;overflow:auto;max-height:260px;font-size:12px}
 @media (max-width:560px){.linkrow{grid-template-columns:1fr}}
@@ -244,14 +245,20 @@ const Sync = (() => {
     const basis = `${CONFIG.datenbank.replace(/\/$/, "")}/${CONFIG.projekt}/${pfad.replace(/^\//, "")}.json`;
     return idToken ? `${basis}?auth=${encodeURIComponent(idToken)}` : basis;
   };
-  async function anfrage(pfad, methode, koerper) {
+  async function anfrage(pfad, methode, koerper, opt) {
+    opt = opt || {};
     try {
-      const a = await fetch(url(pfad), { method: methode,
-        headers: koerper !== undefined ? { "Content-Type": "application/json" } : undefined,
+      const h = {};
+      if (koerper !== undefined) h["Content-Type"] = "application/json";
+      if (opt.etag) h["X-Firebase-ETag"] = "true";
+      if (opt.wenn) h["if-match"] = opt.wenn;
+      const a = await fetch(url(pfad), { method: methode, headers: Object.keys(h).length ? h : undefined,
         body: koerper !== undefined ? JSON.stringify(koerper) : undefined });
+      const etag = a.headers.get("ETag");
+      if (a.status === 412) { let d = null; try { d = await a.json(); } catch (x) {} return { ok: false, status: 412, daten: d, etag }; }
       if (!a.ok) { letzterFehler = `HTTP ${a.status}`; return { ok: false, status: a.status }; }
       letzterFehler = null;
-      return { ok: true, daten: await a.json() };
+      return { ok: true, daten: await a.json(), etag };
     } catch (e) { letzterFehler = "kein Netz"; return { ok: false, status: 0 }; }
   }
   async function nachliefern() {
@@ -289,6 +296,9 @@ const Sync = (() => {
     get wartend() { return ablage.lies(WARTESCHLANGE, []).length; },
     lies: (p) => anfrage(p, "GET"),
     schreib: (p, w) => anfrage(p, "PUT", w),
+    /* mit Versionskennung (ETag): schreibt nur, wenn online noch derselbe Stand liegt, sonst 412 */
+    liesV: (p) => anfrage(p, "GET", undefined, { etag: true }),
+    schreibWenn: (p, w, etag) => anfrage(p, "PUT", w, { etag: true, wenn: etag }),
     async schreibSicher(pfad, wert) {
       const r = await anfrage(pfad, "PUT", wert);
       if (r.ok || r.status !== 0) return r;
@@ -348,7 +358,7 @@ const Takt = (() => {
 const ONLINE = !CONFIG.datenbank.includes("PROJEKT") && !!CONFIG.apiKey;
 const Q = new URLSearchParams(location.search);
 const ROLE = !ONLINE ? "lp" : (Q.get("ansicht") === "lp" ? "lp" : Q.get("ansicht") === "leiter" ? "leiter" : "sus");
-const LS = "skilager-gruppen-v1", LSN = "skilager-namen", LSRT = "skilager-rt-" + ROLE, LSC = "skilager-cache-" + ROLE;
+const LS = "skilager-gruppen-v1", LSA = "skilager-namen-archiv", LSN = "skilager-namen", LSRT = "skilager-rt-" + ROLE, LSC = "skilager-cache-" + ROLE;
 const TYPES = { ski: "Ski", snowboard: "Snowboard", poly: "Polysportiv" };
 const TYPE_ORDER = ["ski", "snowboard", "poly"];
 const PALETTE = ["#e53935","#1e63d6","#f2c200","#2e9d4b","#f57c00","#7b3fbf","#222831","#e84f9b","#0aa5a8","#8d5a3b","#7a8794","#9bc53d","#00838f","#c2185b"];
@@ -502,21 +512,144 @@ function buildStand() {
     rules: S.rules, rooms: S.rooms, roomAssign: S.roomAssign, aemtli: S.aemtli, slots: S.slots,
     days: S.days.map(d => ({ id: d.id, assign: d.assign, sick: d.sick, aem: d.aem, frei: d.frei })), ts: S.ts || Date.now() };
 }
+/* ==========================================================================
+   Mehrere Geräte der Lagerleitung
+   - Jeder Online-Stand trägt eine Versionskennung (ETag). Gespeichert wird nur,
+     wenn online noch der Stand liegt, auf dem dieses Gerät aufbaut. Sonst:
+     ohne eigene offene Änderungen still übernehmen, mit offenen Änderungen fragen.
+   - /leitstand/meta (klein) wird im Takt abgefragt, damit Änderungen anderer
+     Geräte nach wenigen Sekunden ankommen.
+   - /leitstand/verlauf: Sicherungen (alle 10 Min. beim Speichern, vor jedem
+     Überschreiben, Verwerfen, Zurückholen, Backup laden, Alles löschen).
+   ========================================================================== */
+const TAB = uid();
+const GERAET = (() => { const u = navigator.userAgent || ""; if (/iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return "iPad"; if (/iPhone/.test(u)) return "iPhone"; if (/Android/.test(u)) return /Mobile/.test(u) ? "Android-Handy" : "Android-Tablet"; if (/Mac/.test(u)) return "Mac"; if (/Windows/.test(u)) return "Windows-PC"; return "Gerät"; })();
+const SNAP_MS = 10 * 60 * 1000, SNAP_MAX = 40;
+let KONFLIKT = null, SNAP_AT = 0, PUB_BUSY = false, PUB_AGAIN = false, retryTimer = null;
+const dirty = () => (S.ts || 0) > ((S.sync && S.sync.ts) || 0);
+const zeit = t => t ? new Date(t).toLocaleString("de-CH", { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : "–";
+function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
+function busyUI() { const a = document.activeElement; return !!$("#layer").innerHTML || !!(a && a.isConnected && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && $("#app").contains(a) && a.id !== "lmail" && a.id !== "lpw"); }
+/* alte Warteschlange: Stände nie blind nachliefern (würde neuere Stände überschreiben) */
+function purgeQueue() { try { const k = "skilager-warteschlange", l = JSON.parse(localStorage.getItem(k) || "[]"); localStorage.setItem(k, JSON.stringify(l.filter(x => !/^(leitstand\/stand|leitstand\/meta|oeffentlich)/.test(x.pfad)))); } catch (e) {} }
+
 let pubTimer = null;
 function schedulePublish() { if (!(ONLINE && ROLE === "lp" && Sync.angemeldet)) return; clearTimeout(pubTimer); pubTimer = setTimeout(publish, 1200); }
-async function publish() {
-  const a = await Sync.schreibSicher("leitstand/stand", buildStand());
-  const b = await Sync.schreibSicher("oeffentlich", buildPub());
-  if ((a.status === 401 || a.status === 403) || (b.status === 401 || b.status === 403)) { NET.ok = false; DENIED = true; toast("Server lehnt ab: Regeln passen nicht zu deinem Konto (Einrichten → Online)"); render(); }
-  else if (a.ok && b.ok) { if (DENIED) { DENIED = false; render(); } }
-  else netz(a.ok && b.ok ? { ok: true } : { ok: false, status: 0 });
+function pubFail(r) {
+  if (r.status === 401 || r.status === 403) { NET.ok = false; DENIED = true; toast("Server lehnt ab: Regeln passen nicht zu deinem Konto (Einrichten → Online)"); render(); return; }
+  netz({ ok: false, status: 0 }); clearTimeout(retryTimer); retryTimer = setTimeout(() => { retryTimer = null; publish(); }, 15000);
 }
+async function publish(force) {
+  if (!(ONLINE && ROLE === "lp" && Sync.angemeldet)) return;
+  if (KONFLIKT && !force) return;
+  if (PUB_BUSY) { PUB_AGAIN = true; return; }
+  PUB_BUSY = true; clearTimeout(retryTimer); retryTimer = null;
+  try {
+    const sy = S.sync || {};
+    let etag = sy.etag, baseV = sy.v || 0;
+    if (!etag) { const g = await Sync.liesV("leitstand/stand"); if (!g.ok) { pubFail(g); return; } etag = g.etag; baseV = (g.daten && g.daten.v) || 0; }
+    const myTs = S.ts || Date.now(), nv = baseV + 1;
+    const st = buildStand(); st.ts = myTs; st.v = nv; st.geraet = GERAET; st.dev = TAB;
+    const a = await Sync.schreibWenn("leitstand/stand", st, etag);
+    if (a.status === 412) { konflikt(a.daten, a.etag); return; }
+    if (!a.ok) { pubFail(a); return; }
+    let neu = a.etag;
+    if (!neu) { const g = await Sync.liesV("leitstand/stand"); if (g.ok && g.daten && g.daten.dev === TAB && g.daten.v === nv) neu = g.etag; else if (g.ok) { konflikt(g.daten, g.etag); return; } }
+    S.sync = { etag: neu, v: nv, ts: myTs }; KONFLIKT = null; saveLocal();
+    Sync.schreib("leitstand/meta", { v: nv, ts: myTs, geraet: GERAET, dev: TAB });
+    const b = await Sync.schreib("oeffentlich", buildPub());
+    if (b.status === 401 || b.status === 403) { pubFail(b); return; }
+    if (DENIED) { DENIED = false; render(); }
+    netz(b.ok ? { ok: true } : { ok: false, status: 0 });
+    if (Date.now() - SNAP_AT > SNAP_MS) snapshot(st, "automatisch");
+    paintPill();
+  } finally { PUB_BUSY = false; PUB_AGAIN = false; if (dirty() && !KONFLIKT && !retryTimer && !DENIED) schedulePublish(); }
+}
+/* Online-Stand ist neuer als unser letzter Abgleich */
+function konflikt(st, etag) {
+  if (!st) { S.sync = { etag, v: 0, ts: 0 }; KONFLIKT = null; if (S.students.length) { if (!S.ts) S.ts = Date.now(); schedulePublish(); } return; }
+  KONFLIKT = { stand: st, etag };
+  if (!dirty()) { if (!busyUI()) takeRemote(true); return; }   // nichts Eigenes offen: still übernehmen
+  paintPill(); redraw();
+  if (!busyUI()) showKonflikt();
+}
+function showKonflikt() {
+  const k = KONFLIKT; if (!k) return;
+  const wer = k.stand.geraet ? `auf «${k.stand.geraet}»` : "auf einem anderen Gerät";
+  openDlg(`<h3>Anderes Gerät hat geändert</h3>
+    <p class="sub2">Der Plan wurde ${esc(wer)} geändert (${esc(zeit(k.stand.ts))}). Auf diesem Gerät gibt es Änderungen, die noch nicht online sind.</p>
+    <p class="sub2"><b>Online-Stand übernehmen</b> (empfohlen): Du arbeitest mit dem neuesten Stand weiter. Deine Änderungen von hier werden als Sicherung abgelegt (Einrichten → Sicherungen).</p>
+    <p class="sub2"><b>Meinen Stand behalten</b>: Dieses Gerät überschreibt den Online-Stand. Der Stand des anderen Geräts wird als Sicherung abgelegt.</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="kmine">Meinen Stand behalten</button><button class="btn primary" id="ktake">Online-Stand übernehmen</button></div>`, dl => {
+      DLG_ZU = () => takeRemote();   // Wegklicken = Online-Stand übernehmen
+      dl.querySelector("#ktake").onclick = () => closeDlg();
+      dl.querySelector("#kmine").onclick = () => { DLG_ZU = null; closeDlg(); keepMine(); };
+    });
+}
+function takeRemote(still) {
+  const k = KONFLIKT; if (!k) return;
+  if (dirty() && S.students.length) { const mine = buildStand(); mine.geraet = GERAET; snapshot(mine, `verworfen auf ${GERAET}`); }
+  KONFLIKT = null; adoptStand(k.stand, k.etag, still);
+}
+function keepMine() {
+  const k = KONFLIKT; if (!k) return;
+  snapshot(k.stand, `überschrieben von ${GERAET}`);
+  S.sync = { etag: k.etag, v: k.stand.v || 0, ts: (S.sync && S.sync.ts) || 0 };
+  if (!dirty()) S.ts = Date.now();
+  KONFLIKT = null; render(); publish(true);
+}
+/* Sicherungen */
+async function snapshot(st, grund) {
+  if (!(ONLINE && Sync.angemeldet) || !st) return;
+  SNAP_AT = Date.now();
+  const key = String(Date.now()) + "-" + TAB.slice(0, 4);
+  const info = { ts: st.ts || Date.now(), z: Date.now(), geraet: st.geraet || GERAET, grund, n: arr(st.students).length, t: arr(st.days).length, v: st.v || 0 };
+  const a = await Sync.schreib(`leitstand/verlauf/${key}`, st);
+  if (!a.ok) return;
+  await Sync.schreib(`leitstand/verlaufIdx/${key}`, info);
+  const r = await Sync.lies("leitstand/verlaufIdx");
+  if (r.ok && r.daten) { const keys = Object.keys(r.daten).sort(); for (const k of keys.slice(0, Math.max(0, keys.length - SNAP_MAX))) { await Sync.schreib(`leitstand/verlauf/${k}`, null); await Sync.schreib(`leitstand/verlaufIdx/${k}`, null); } }
+}
+function snapNow(grund) { if (S.students.length) { const st = buildStand(); st.geraet = GERAET; st.v = (S.sync && S.sync.v) || 0; return snapshot(st, grund); } }
+async function openSicherungen() {
+  openDlg(`<h3>Sicherungen</h3><p class="sub2">Lade …</p>`);
+  const r = await Sync.lies("leitstand/verlaufIdx");
+  if (!r.ok) { openDlg(`<h3>Sicherungen</h3><p class="sub2">Konnte die Sicherungen nicht laden (${r.status === 0 ? "kein Netz" : "HTTP " + r.status}).</p><div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">Schliessen</button></div>`); return; }
+  const list = Object.entries(r.daten || {}).sort((a, b) => b[0].localeCompare(a[0]));
+  openDlg(`<h3>Sicherungen</h3><p class="sub2">Die letzten ${SNAP_MAX} Stände, ohne Namen. Zurückholen ersetzt den aktuellen Plan auf allen Geräten; der aktuelle Plan wird vorher selbst gesichert.</p>
+    ${list.length ? `<div class="sicher">${list.map(([k, x]) => `<div class="linkrow"><span><b>${esc(zeit(x.ts))}</b> <span class="muted">· ${esc(x.geraet || "")} · ${esc(x.grund || "")} · ${x.n} Pers., ${x.t} Tag${x.t === 1 ? "" : "e"}</span></span><button class="btn small" data-key="${esc(k)}">Zurückholen</button></div>`).join("")}</div>` : `<p class="muted">Noch keine Sicherungen. Sie entstehen automatisch beim Speichern.</p>`}
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="snapnow">Jetzt sichern</button><button class="btn" data-act="close">Schliessen</button></div>`, dl => {
+      dl.querySelector("#snapnow").onclick = async () => { await snapNow("von Hand"); toast("Gesichert."); openSicherungen(); };
+      dl.querySelectorAll("[data-key]").forEach(b => b.onclick = () => { const x = r.daten[b.dataset.key]; ask("Sicherung zurückholen?", `Stand vom ${zeit(x.ts)} (${x.n} Personen, ${x.t} Tage) wird der aktuelle Plan auf allen Geräten. Der jetzige Plan wird vorher gesichert.`, "Zurückholen", () => zurueckholen(b.dataset.key)); });
+    });
+}
+async function zurueckholen(key) {
+  const r = await Sync.lies(`leitstand/verlauf/${key}`);
+  if (!r.ok || !r.daten) { toast("Sicherung nicht gefunden."); return; }
+  await snapNow("vor Zurückholen");
+  const sy = S.sync; adoptStand(r.daten, null, true); S.sync = sy; S.ts = Date.now(); saveLocal(); render(); publish();
+  toast("Sicherung zurückgeholt.");
+}
+/* Abfrage im Takt: hat ein anderes Gerät gespeichert? */
+async function checkRemote(m) {
+  if (!m || PUB_BUSY || m.dev === TAB) return;
+  if (S.sync && m.v === S.sync.v) return;
+  if (KONFLIKT && (KONFLIKT.stand.v || 0) >= (m.v || 0)) return;
+  const g = await Sync.liesV("leitstand/stand"); netz(g);
+  if (!g.ok || PUB_BUSY) return;
+  if (g.daten && S.sync && g.etag === S.sync.etag) return;
+  konflikt(g.daten, g.etag);
+}
+/* aufgeschobene Übernahme oder Rückfrage nachholen, sobald nicht mehr bearbeitet wird */
+setInterval(() => { if (ROLE !== "lp" || !KONFLIKT || busyUI()) return; if (!dirty()) takeRemote(true); else showKonflikt(); }, 2500);
 function netz(r) { const was = NET.ok; NET.ok = r.ok || (r.status === 401 || r.status === 403); NET.at = Date.now(); if (was !== NET.ok) paintPill(); }
 function pill() {
   let t = "lokal", c = "";
   if (ONLINE) {
     if (ROLE !== "sus" && !Sync.angemeldet) { t = lsGet(LSRT) ? "verbinde …" : "nicht angemeldet"; c = "warn"; }
+    else if (ROLE === "lp" && KONFLIKT) { t = "nicht gespeichert"; c = "warn"; }
     else if (Sync.wartend) { t = `offline · ${Sync.wartend} wartend`; c = "warn"; }
+    else if (ROLE === "lp" && NET.ok === false && dirty()) { t = "offline · nicht gespeichert"; c = "warn"; }
     else if (NET.ok === false) { t = "offline"; c = "warn"; }
     else { t = "online"; c = "ok"; }
   }
@@ -528,12 +661,17 @@ function paintPill() { const p = $("#pill"); if (p) p.outerHTML = pill(); }
    Zeichnen
    ========================================================================== */
 let lastSig = null;
+let lastArch = "";
 function persist() {
   if (ROLE !== "lp") return;
-  const sig = JSON.stringify(S, (k, v) => (["view","cur","board","ts","local","linkSig"].includes(k) ? undefined : v));
+  const st = buildStand(); delete st.ts;          // nur was online geht, zählt als Änderung
+  const sig = JSON.stringify(st);
   if (lastSig !== null && sig !== lastSig) { S.ts = Date.now(); schedulePublish(); }
   lastSig = sig;
-  try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
+  saveLocal();
+  /* Namen-Archiv nur auf diesem Gerät: damit zurückgeholte Sicherungen wieder Namen haben */
+  const ak = S.students.map(s => s.id + s.name + s.klasse + s.sex + s.note).join("|");
+  if (ak !== lastArch) { lastArch = ak; const a = lsGet(LSA, {}) || {}; S.students.forEach(s => { if (s.name && s.name !== "Unbekannt") a[s.id] = { name: s.name, klasse: s.klasse, sex: s.sex, note: s.note }; }); lsSet(LSA, a); }
 }
 function paint(html) { const y = window.scrollY; $("#app").innerHTML = html; try { window.scrollTo(0, y); } catch (e) {} }
 const LOGO = `<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 22 L10 8 L14 14 L17 10 L24 22 Z" fill="var(--ink)"/><path d="M10 8 L12.4 12 L11 12.8 L9.4 11.2 L8 12.6 Z" fill="var(--bg)"/></svg>`;
@@ -549,7 +687,7 @@ function renderMaster() {
   const tabs = [["board","Einteilung"],["appell","Appell"],["hist","Verlauf"],["setup","Einrichten"],["preview","Vorschau"]];
   const head = `<header class="top"><div class="wrap"><div class="brand">${LOGO}<span>${esc(S.lager.name)}</span></div>${pill()}<nav class="tabs" aria-label="Ansicht">${tabs.map(([v, l]) => `<button class="tab" data-act="view" data-v="${v}" aria-current="${S.view === v}">${l}</button>`).join("")}</nav></div></header>`;
   const body = S.view === "setup" ? renderSetup() : S.view === "hist" ? renderHist() : S.view === "appell" ? renderAppell() : S.view === "preview" ? renderPreview() : renderBoard();
-  const banner = ONLINE && Sync.angemeldet && DENIED ? `<div class="note warn row"><span><b>Speichern abgelehnt.</b> Die Regeln in Firebase passen nicht zu deinem Konto. Unter Einrichten → Online die Regeln neu kopieren und in Firebase veröffentlichen.</span><button class="btn small" data-act="view" data-v="setup">Öffnen</button></div>` : ONLINE && !Sync.angemeldet && S.view !== "setup" ? `<div class="note warn row"><span>Nicht angemeldet: Änderungen bleiben auf diesem Gerät und erreichen Leitung und Schüler/innen nicht.</span><button class="btn small" data-act="view" data-v="setup">Anmelden</button></div>` : "";
+  const banner = ONLINE && Sync.angemeldet && KONFLIKT ? `<div class="note warn row"><span><b>Nicht gespeichert.</b> ${KONFLIKT.stand.geraet ? "Auf «" + esc(KONFLIKT.stand.geraet) + "»" : "Auf einem anderen Gerät"} wurde der Plan geändert (${esc(zeit(KONFLIKT.stand.ts))}).</span><button class="btn small" data-act="konflikt">Lösen</button></div>` : ONLINE && Sync.angemeldet && DENIED ? `<div class="note warn row"><span><b>Speichern abgelehnt.</b> Die Regeln in Firebase passen nicht zu deinem Konto. Unter Einrichten → Online die Regeln neu kopieren und in Firebase veröffentlichen.</span><button class="btn small" data-act="view" data-v="setup">Öffnen</button></div>` : ONLINE && !Sync.angemeldet && S.view !== "setup" ? `<div class="note warn row"><span>Nicht angemeldet: Änderungen bleiben auf diesem Gerät und erreichen Leitung und Schüler/innen nicht.</span><button class="btn small" data-act="view" data-v="setup">Anmelden</button></div>` : "";
   paint(head + `<main class="wrap">${banner}${body}</main>`);
 }
 function renderStart() {
@@ -787,6 +925,9 @@ function setupOnline() {
     ${linkBox}
     <h3 style="margin-top:14px">Regeln</h3><p class="muted" style="margin:2px 0 6px">Firebase-Konsole → Realtime Database → Rules: ersetzen und veröffentlichen.${lu.length ? "" : " Noch kein Leitungskonto eingetragen."}</p>
     <pre class="rules" id="rulestext">${esc(JSON.stringify(rulesJSON(S.uidLP || MYUID, lu), null, 2))}</pre><button class="btn small" data-act="copyrules">Regeln kopieren</button>
+    <h3 style="margin-top:14px">Mehrere Geräte und Sicherungen</h3><p class="muted" style="margin:2px 0 6px">Du kannst auf mehreren Geräten gleichzeitig angemeldet sein. Änderungen anderer Geräte kommen nach wenigen Sekunden an. Ein Gerät mit altem Stand kann nichts mehr überschreiben, ohne zu fragen. Sicherungen entstehen automatisch (spätestens alle 10 Minuten beim Speichern und vor jedem Überschreiben).</p>
+    <p class="muted" style="margin:2px 0 6px">Dieses Gerät: ${esc(GERAET)} · zuletzt abgeglichen: ${S.sync && S.sync.etag ? "Version " + (S.sync.v || 0) + ", " + esc(zeit(S.sync.ts)) : "–"}${dirty() ? " · <b>Änderungen noch nicht online</b>" : ""}</p>
+    <button class="btn small" data-act="sicherungen">Sicherungen anzeigen</button>
     <h3 style="margin-top:14px">Nach dem Lager</h3><p class="muted" style="margin:2px 0 6px">Die Datenbank ist kein Archiv: Excel exportieren, Backup speichern, dann online löschen.</p><button class="btn small danger" data-act="wipe">Online-Daten löschen</button></section>`;
 }
 function rulesJSON(lp, leiter) {
@@ -901,8 +1042,9 @@ function renderStudentShell() {
 /* ==========================================================================
    Aktionen
    ========================================================================== */
-function openDlg(html, onMount) { const l = $("#layer"); l.innerHTML = `<div class="backdrop" data-act="close"><div class="dlg" role="dialog" aria-modal="true">${html}</div></div>`; onMount && onMount(l.querySelector(".dlg")); }
-function closeDlg() { $("#layer").innerHTML = ""; }
+let DLG_ZU = null;   // wird beim Schliessen aufgerufen (Wegklicken, Escape, Schliessen)
+function openDlg(html, onMount) { DLG_ZU = null; const l = $("#layer"); l.innerHTML = `<div class="backdrop" data-act="close"><div class="dlg" role="dialog" aria-modal="true">${html}</div></div>`; onMount && onMount(l.querySelector(".dlg")); }
+function closeDlg() { const f = DLG_ZU; DLG_ZU = null; $("#layer").innerHTML = ""; if (f) f(); }
 function ask(title, text, okLabel, fn, danger) { openDlg(`<h3>${esc(title)}</h3><p class="sub2">${esc(text)}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">Abbrechen</button><button class="btn ${danger ? "danger" : "primary"}" id="okbtn">${esc(okLabel)}</button></div>`, dl => dl.querySelector("#okbtn").onclick = () => { closeDlg(); fn(); }); }
 
 function openMove(kind, sid) {
@@ -1049,27 +1191,37 @@ function sample() {
 
 /* Online: Anmeldung und Abgleich */
 async function afterLoginLP(uidLP) {
-  MYUID = uidLP; S.uidLP = uidLP;
-  const r = await Sync.lies("leitstand/stand"); netz(r);
-  const st = r.ok ? r.daten : null;
-  if (!st) { publish(); }
-  else if (!S.students.length) adoptStand(st);
-  else if ((st.ts || 0) > (S.ts || 0) + 2000) {
-    ask("Neuerer Stand online", `Online liegt ein Stand von ${new Date(st.ts).toLocaleString("de-CH")}. Laden? Sonst überschreibt dieses Gerät den Online-Stand.`, "Online-Stand laden", () => adoptStand(st));
-    setTimeout(() => { const c = document.querySelector('.dlg [data-act="close"]'); if (c) c.textContent = "Meinen Stand behalten"; }, 0);
-  } else publish();
+  MYUID = uidLP; S.uidLP = uidLP; purgeQueue();
+  const r = await Sync.liesV("leitstand/stand"); netz(r);
+  if (r.ok) {
+    const st = r.daten;
+    if (!st) { S.sync = { etag: r.etag, v: 0, ts: 0 }; if (S.students.length) { if (!S.ts) S.ts = Date.now(); publish(); } }
+    else if (!S.students.length) adoptStand(st, r.etag);
+    else if (S.sync && S.sync.etag === r.etag) { if (dirty()) publish(); }
+    else if (!S.sync) {
+      /* erste Anmeldung mit dieser Version: wie bisher nach Zeit entscheiden */
+      if ((st.ts || 0) === (S.ts || 0)) S.sync = { etag: r.etag, v: st.v || 0, ts: S.ts };
+      else if ((st.ts || 0) > (S.ts || 0) + 2000) { S.sync = { etag: null, v: 0, ts: 0 }; konflikt(st, r.etag); }
+      else { S.sync = { etag: r.etag, v: st.v || 0, ts: 0 }; if (!S.ts) S.ts = Date.now(); publish(); }
+    }
+    else konflikt(st, r.etag);   // online seit dem letzten Abgleich geändert
+    saveLocal();
+  }
   Takt.start([
+    { p: "leitstand/meta", ms: CONFIG.taktMs * 2, cb: v => { if (v === undefined) return; checkRemote(v); } },
     { p: "leitstand/appell", ms: CONFIG.taktMs, cb: v => { if (v === undefined) return; if (sig("ap", v)) { REMOTE.appell = v || {}; redraw(); } } },
     { p: "leitstand/rueckmeldung", ms: CONFIG.taktMs * 2, cb: v => { if (v === undefined) return; if (sig("rm", v)) { REMOTE.rm = v || {}; redraw(); } } },
   ]);
   render();
 }
-function adoptStand(st) {
+function adoptStand(st, etag, still) {
   st = norm(JSON.parse(JSON.stringify(st)));
-  const old = Object.fromEntries(S.students.map(s => [s.id, s]));
-  st.students = st.students.map(s => ({ id: s.id, name: old[s.id]?.name || LINKNAMES[s.id] || "Unbekannt", klasse: old[s.id]?.klasse || "", sex: old[s.id]?.sex || "", disc: s.disc, self: s.self || null, note: old[s.id]?.note || "" }));
-  S = { ...S, lager: { ...S.lager, ...st.lager }, fam: st.fam, groups: st.groups, students: st.students, rules: st.rules, rooms: st.rooms, roomAssign: st.roomAssign, aemtli: st.aemtli, slots: st.slots, days: st.days, ts: st.ts };
-  S = norm(S); lastSig = null; render(); toast("Online-Stand geladen.");
+  const old = Object.fromEntries(S.students.map(s => [s.id, s])), arch = lsGet(LSA, {}) || {};
+  st.students = st.students.map(s => { const o = old[s.id] || arch[s.id] || {}; return { id: s.id, name: (o.name && o.name !== "Unbekannt" ? o.name : "") || LINKNAMES[s.id] || "Unbekannt", klasse: o.klasse || "", sex: o.sex || "", disc: s.disc, self: s.self || null, note: o.note || "" }; });
+  S = { ...S, lager: { ...S.lager, ...st.lager }, fam: st.fam, groups: st.groups, students: st.students, rules: st.rules, rooms: st.rooms, roomAssign: st.roomAssign, aemtli: st.aemtli, slots: st.slots, days: st.days, ts: st.ts || Date.now() };
+  S.sync = { etag: etag || null, v: st.v || 0, ts: S.ts };
+  S = norm(S); lastSig = null; render();
+  toast(still ? `Änderungen ${st.geraet ? "von «" + st.geraet + "»" : "eines anderen Geräts"} übernommen.` : "Online-Stand geladen.");
 }
 const SIGS = {};
 function sig(k, v) { const s = JSON.stringify(v ?? null); if (SIGS[k] === s) return false; SIGS[k] = s; return true; }
@@ -1119,7 +1271,9 @@ const ACT = {
     openDlg(`<h3>${esc(room(rid).name)} → Ämtli</h3><p class="sub2">${mem.map(s => esc(s.name)).join(", ")}</p><div class="dest">${S.aemtli.map(a => `<button data-to="${a.id}"><span class="n">${esc(a.name)}</span></button>`).join("")}</div><div class="row" style="justify-content:flex-end"><button class="btn small" data-act="close">Abbrechen</button></div>`, dl => dl.querySelectorAll("[data-to]").forEach(b => b.onclick = () => { mem.forEach(s => d.aem[s.id] = b.dataset.to); closeDlg(); render(); })); },
   aps: el => { APS = +el.dataset.i; render(); },
   pv: el => { PV = el.dataset.v; render(); },
-  sample: () => { if (S.students.length) ask("Beispiel laden?", "Namen, Regeln, Zimmer und alle Tage werden ersetzt. Niveaus und Gruppen bleiben.", "Beispiel laden", sample, true); else sample(); },
+  sample: () => { if (S.students.length) ask("Beispiel laden?", "Namen, Regeln, Zimmer und alle Tage werden ersetzt. Niveaus und Gruppen bleiben.", "Beispiel laden", () => { snapNow("vor «Beispiel laden»"); sample(); }, true); else sample(); },
+  sicherungen: () => openSicherungen(),
+  konflikt: () => showKonflikt(),
   qty: () => { const want = { ski: +$("#q-ski").value || 0, snowboard: +$("#q-snowboard").value || 0, poly: +$("#q-poly").value || 0 }, drop = [];
     for (const t of TYPE_ORDER) { const gs = S.groups.filter(g => g.type === t);
       for (let i = gs.length; i < want[t]; i++) { const mid = subsList()[Math.floor(subsList().length / 2)]; S.groups.push({ id: uid(), name: `${TYPES[t]} ${i + 1}`, type: t, level: t === "poly" ? null : (mid ? mid.id : null), color: PALETTE[S.groups.length % PALETTE.length], leader: "", contact: "", showContact: false, meet: "", max: "" }); }
@@ -1151,10 +1305,10 @@ const ACT = {
   backup: () => download(`Skilager_Backup_${stamp()}.json`, new Blob([JSON.stringify(S, null, 1)], { type: "application/json" })),
   backupcopy: () => copyText(JSON.stringify(S), "Backup kopiert."),
   restorepaste: () => openDlg(`<h3>Backup einfügen</h3><p class="sub2">Backup-Text hier einfügen. Die aktuellen Daten werden ersetzt.</p><textarea class="fld" id="bk" style="min-height:160px"></textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="close">Abbrechen</button><button class="btn primary" id="okbtn">Laden</button></div>`, dl => dl.querySelector("#okbtn").onclick = () => { restore(dl.querySelector("#bk").value); closeDlg(); }),
-  reset: () => ask("Alles löschen?", "Namen, Regeln, Tage, Zimmer und Gruppen werden zurückgesetzt. Vorher ein Backup speichern.", "Alles löschen", () => { const keep = { uidLP: S.uidLP, leiterUids: S.leiterUids }; S = { ...defaultState(), ...keep }; render(); }, true),
+  reset: () => ask("Alles löschen?", "Namen, Regeln, Tage, Zimmer und Gruppen werden zurückgesetzt. Vorher ein Backup speichern.", "Alles löschen", () => { snapNow("vor «Alles löschen»"); const keep = { uidLP: S.uidLP, leiterUids: S.leiterUids }; S = { ...defaultState(), ...keep, sync: S.sync, ts: Date.now() }; render(); }, true),
   copylink: el => { const q = ["", "?ansicht=leiter", "?ansicht=lp"][+el.dataset.i]; const h = nameHash(); S.linkSig = h; copyText(siteBase() + q + "#n=" + h, "Link kopiert."); render(); },
   copyrules: () => copyText($("#rulestext").textContent, "Regeln kopiert – in Firebase einfügen und veröffentlichen."),
-  wipe: () => ask("Online-Daten löschen?", "Gruppen, Zuteilungen, Appell und Rückmeldungen werden in Firebase gelöscht. Auf diesem Gerät bleibt alles.", "Online löschen", async () => { clearTimeout(pubTimer); const a = await Sync.schreib("leitstand", null), b = await Sync.schreib("oeffentlich", null); toast(a.ok && b.ok ? "Online-Daten gelöscht." : "Löschen fehlgeschlagen."); }, true),
+  wipe: () => ask("Online-Daten löschen?", "Gruppen, Zuteilungen, Appell und Rückmeldungen werden in Firebase gelöscht. Auf diesem Gerät bleibt alles.", "Online löschen", async () => { clearTimeout(pubTimer); const a = await Sync.schreib("leitstand", null), b = await Sync.schreib("oeffentlich", null); if (a.ok) { S.sync = null; KONFLIKT = null; saveLocal(); } toast(a.ok && b.ok ? "Online-Daten gelöscht." : "Löschen fehlgeschlagen."); }, true),
   logout: () => { Sync.abmelden(); lsSet(LSRT, null); Takt.stop(); if (ROLE === "leiter") { D = null; lsSet(LSC, null); } render(); },
   /* Leitung */
   lday: el => { LV.day = +el.dataset.i; render(); },
@@ -1172,7 +1326,7 @@ const ACT = {
 function clearLevels(ids) { S.groups.forEach(g => { if (ids.includes(g.level)) g.level = null; }); S.students.forEach(s => { if (ids.includes(s.self)) s.self = null; }); }
 function removeGroup(id) { S.groups = S.groups.filter(g => g.id !== id); S.days.forEach(d => { for (const k in d.assign) if (d.assign[k] === id) delete d.assign[k]; for (const k in d.sick) if (d.sick[k].from === id) d.sick[k].from = null; }); }
 function removeStudent(id) { S.students = S.students.filter(s => s.id !== id); S.rules = S.rules.map(r => ({ ...r, ids: r.ids.filter(x => x !== id) })).filter(r => r.ids.length > 1); delete S.roomAssign[id]; S.days.forEach(d => { delete d.assign[id]; delete d.sick[id]; delete d.aem[id]; }); }
-function restore(txt) { try { const o = JSON.parse(txt); if (!o || !o.students || !o.groups) throw 0; const keep = { uidLP: S.uidLP || MYUID, leiterUids: S.leiterUids }; S = migrate(o); if (keep.uidLP) S.uidLP = keep.uidLP; if (keep.leiterUids && !S.leiterUids) S.leiterUids = keep.leiterUids; lastSig = null; render(); toast("Backup geladen."); } catch (e) { toast("Das ist kein gültiges Backup."); } }
+function restore(txt) { try { const o = JSON.parse(txt); if (!o || !o.students || !o.groups) throw 0; snapNow("vor «Backup laden»"); const keep = { uidLP: S.uidLP || MYUID, leiterUids: S.leiterUids }; const sy = S.sync; S = migrate(o); S.sync = sy; S.ts = Date.now(); if (keep.uidLP) S.uidLP = keep.uidLP; if (keep.leiterUids && !S.leiterUids) S.leiterUids = keep.leiterUids; lastSig = null; render(); schedulePublish(); toast("Backup geladen."); } catch (e) { toast("Das ist kein gültiges Backup."); } }
 
 document.addEventListener("click", e => { const a = e.target.closest("[data-act]"); if (!a) return; const f = ACT[a.dataset.act]; if (f) f(a, e); });
 document.addEventListener("input", e => {
@@ -1233,7 +1387,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeDlg(); 
   Sync.beiAbmeldung = grund => { lsSet(LSRT, null); toast(grund); render(); };
   if (ROLE === "lp") {
     S = migrate(lsGet(LS)) || defaultState(); D = S; render();
-    if (ONLINE && lsGet(LSRT)) { const r = await Sync.erneuern(lsGet(LSRT)); if (r.ok) afterLoginLP(r.uid); else { if (r.status !== 0) lsSet(LSRT, null); render(); } }
+    purgeQueue();
+    if (ONLINE && lsGet(LSRT)) { const r = await Sync.erneuern(lsGet(LSRT)); if (r.ok) afterLoginLP(r.uid);
+      else if (r.status === 0) { NET.ok = false; render(); const retry = setInterval(async () => { if (Sync.angemeldet) { clearInterval(retry); return; } const x = await Sync.erneuern(lsGet(LSRT)); if (x.ok) { clearInterval(retry); NET.ok = true; afterLoginLP(x.uid); } else if (x.status !== 0) { clearInterval(retry); lsSet(LSRT, null); render(); } }, 30000); }
+      else { lsSet(LSRT, null); render(); } }
     return;
   }
   if (ROLE === "leiter") {
