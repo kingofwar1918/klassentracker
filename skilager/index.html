@@ -1073,10 +1073,18 @@ function adoptStand(st) {
 }
 const SIGS = {};
 function sig(k, v) { const s = JSON.stringify(v ?? null); if (SIGS[k] === s) return false; SIGS[k] = s; return true; }
-function redraw() { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; if ($("#layer").innerHTML) return; render(); }
+let REDRAW_PENDING = false;
+function redraw() {
+  const a = document.activeElement;
+  const editing = a && a.isConnected && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && $("#app").contains(a) && a.id !== "lmail" && a.id !== "lpw";
+  if (editing || $("#layer").innerHTML) { REDRAW_PENDING = true; return; }
+  REDRAW_PENDING = false; render();
+}
+document.addEventListener("focusout", () => setTimeout(() => { if (REDRAW_PENDING) redraw(); }, 50));
+setInterval(() => { if (REDRAW_PENDING) redraw(); }, 3000);
 function startLeaderPoll() {
   Takt.start([
-    { p: "leitstand/stand", ms: CONFIG.taktMs * 3, cb: (v, st) => { if (st) { DENIED = true; render(); return; } DENIED = false; if (!v) { if (!STAND_LEER) { STAND_LEER = true; render(); } return; } STAND_LEER = false; if (sig("st", v)) { D = norm(v); cache(); redraw(); } } },
+    { p: "leitstand/stand", ms: CONFIG.taktMs * 3, cb: (v, st) => { if (st) { DENIED = true; render(); return; } DENIED = false; if (!v) { if (!STAND_LEER) { STAND_LEER = true; render(); } return; } STAND_LEER = false; if (sig("st", v)) { const first = !D; D = norm(v); cache(); if (first) render(); else redraw(); } } },
     { p: "leitstand/appell", ms: CONFIG.taktMs, cb: v => { if (v === undefined) return; if (sig("ap", v)) { REMOTE.appell = v || {}; cache(); redraw(); } } },
     { p: "leitstand/rueckmeldung", ms: CONFIG.taktMs, cb: v => { if (v === undefined) return; if (sig("rm", v)) { REMOTE.rm = v || {}; cache(); redraw(); } } },
   ]);
@@ -1176,6 +1184,7 @@ document.addEventListener("submit", async e => {
   const msg = $("#lmsg"); msg.textContent = "Melde an …";
   const r = await Sync.anmelden($("#lmail").value.trim(), $("#lpw").value);
   if (!r.ok) { msg.textContent = r.grund; return; }
+  try { document.activeElement && document.activeElement.blur(); } catch (x) {}
   if (ROLE === "lp") afterLoginLP(r.uid); else { MYUID = r.uid; startLeaderPoll(); render(); }
 });
 document.addEventListener("change", e => {
