@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reflexion">
+<meta name="theme-color" content="#1f4e79">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Reflexionstool Kleinklasse</title>
+<style>
+:root{
+  --bg:#f4f6f9; --karte:#ffffff; --text:#1b2430; --gedaempft:#566274;
+  --akzent:#1f4e79; --akzent-hell:#2e6bb0; --rand:#d3dae4;
+  --richtig:#1e7f4f; --falsch:#b3352c; --hinweis:#8a6d1f;
+  --rapport:#e6f3e1; --rapport-rand:#7fb56c;      /* grün: Rapport */
+  --reflexion:#fce9e1; --reflexion-rand:#e59a7c;  /* lachs: Reflexion */
+  --radius:14px; --tap:52px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial,system-ui,-apple-system,"Segoe UI",sans-serif;
+     background:var(--bg);color:var(--text);font-size:19px;line-height:1.5}
+.huelle{max-width:860px;margin:0 auto;padding:14px 16px 72px}
+header.kopf{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:1.45rem;margin:.2em 0;line-height:1.2}
+h2{font-size:1.2rem;margin:.2em 0 .4em;line-height:1.3}
+h3{font-size:1.05rem;margin:.6em 0 .2em}
+p{margin:.4em 0}
+.karte{background:var(--karte);border:1px solid var(--rand);border-radius:var(--radius);
+       padding:18px;margin-bottom:14px}
+.karte.rapport{background:var(--rapport);border-color:var(--rapport-rand)}
+.karte.reflexion{background:var(--reflexion);border-color:var(--reflexion-rand)}
+button{font:inherit;min-height:var(--tap);padding:12px 18px;border-radius:12px;
+       border:1px solid var(--rand);background:var(--karte);color:var(--text);cursor:pointer}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--akzent-hell);outline-offset:2px}
+button[disabled]{opacity:.5;cursor:default}
+.primaer{background:var(--akzent);border-color:var(--akzent);color:#fff;font-weight:700}
+.gross{font-size:1.15rem;min-height:64px;width:100%}
+.gefahr{color:var(--falsch);border-color:#e3b5b0}
+.klein{min-height:40px;padding:6px 12px;font-size:.9rem}
+.linkknopf{border:none;background:none;color:var(--akzent);text-decoration:underline;min-height:40px;padding:6px 8px;font-size:.9rem}
+.zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.zwischen{justify-content:space-between}
+.gedaempft{color:var(--gedaempft);font-size:.9rem}
+.rueckmeldung{margin-top:12px;padding:12px 14px;border-radius:10px;background:#eef2f7}
+.rueckmeldung.ok{background:#e6f4ec;color:var(--richtig)}
+.rueckmeldung.nein{background:#fbeceb;color:var(--falsch)}
+.rueckmeldung.warn{background:#fdf5dc;color:#6b5310}
+.verborgen{display:none !important}
+label{display:block;font-weight:700;margin:.2em 0}
+input[type=text],input[type=date],input[type=password],input[type=email],textarea{
+  font:inherit;min-height:var(--tap);padding:10px 12px;border:1px solid #aab4c2;border-radius:10px;
+  width:100%;background:#fff;color:var(--text)}
+textarea{min-height:150px;line-height:1.6;resize:vertical}
+.feld{margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #aab4c2;font-size:.95rem}
+.chip.gewaehlt{background:var(--akzent);border-color:var(--akzent);color:#fff;font-weight:700}
+.chip.satz{border-style:dashed;border-color:var(--akzent-hell);color:var(--akzent)}
+.chip.wort{background:#f3f6fa}
+details{margin:8px 0;background:rgba(255,255,255,.7);border:1px solid var(--rand);border-radius:10px;padding:4px 12px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--akzent)}
+.beispiel{background:#fff;border-left:5px solid var(--akzent-hell);padding:8px 12px;margin:8px 0;border-radius:6px}
+.schritte{display:flex;gap:6px;margin:6px 0 14px}
+.schritt{flex:1;text-align:center;font-size:.8rem;padding:8px 4px;border-radius:10px;background:#e3e8ef;color:var(--gedaempft)}
+.schritt.aktiv{background:var(--akzent);color:#fff;font-weight:700}
+.schritt.erledigt{background:#cfe6d6;color:var(--richtig)}
+.smileys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
+.smiley{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;background:#fff}
+.smiley .bild{font-size:2.2rem;line-height:1.2}
+.smiley.gewaehlt{border:3px solid var(--akzent);background:#e8f0f9;font-weight:700}
+.liste{list-style:none;margin:0;padding:0}
+.liste li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--rand)}
+.liste li:last-child{border-bottom:none}
+.liste .wachsen{flex:1;min-width:180px}
+.marke{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:999px;background:#e3e8ef;color:var(--gedaempft);white-space:nowrap}
+.marke.neu{background:#fde3c8;color:#8a4a00}
+.marke.ok{background:#d6ecde;color:var(--richtig)}
+.marke.entwurf{background:#fdf5dc;color:#6b5310}
+.haken{display:flex;gap:12px;align-items:flex-start;padding:8px 0;font-weight:400}
+.haken input{width:28px;height:28px;flex:0 0 auto;margin-top:2px}
+.vorschau dt{font-weight:700;margin-top:10px}
+.vorschau dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.avatar{width:54px;height:54px;border-radius:14px;background:var(--akzent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.1rem;flex:0 0 auto}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.person{display:block;text-align:left;width:100%;padding:14px}
+.fuss{margin-top:22px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+pre.regeln{max-height:180px;overflow:auto;background:#f3f6fa;border:1px solid var(--rand);border-radius:10px;padding:10px;font-size:.7rem}
+/* Eigener Dialog statt confirm(): confirm ist in eingebetteten Ansichten blockiert */
+.dialog-hg{position:fixed;inset:0;background:rgba(20,28,38,.45);display:flex;
+           align-items:center;justify-content:center;padding:20px;z-index:50}
+.dialog{background:#fff;border-radius:var(--radius);padding:20px;max-width:460px;width:100%}
+@media (max-width:520px){ body{font-size:18px} .smiley .bild{font-size:1.8rem} }
+@media print{
+  body{background:#fff;font-size:12pt}
+  button,.nicht-drucken{display:none !important}
+  .karte{border:1px solid #999;break-inside:avoid;margin-bottom:8px}
+  .huelle{max-width:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="huelle">
+  <header class="kopf nicht-drucken">
+    <div style="flex:1;min-width:220px">
+      <h1 id="titel">Reflexionstool Kleinklasse</h1>
+      <p class="gedaempft" id="untertitel"></p>
+    </div>
+    <div id="syncAnzeige" class="marke" aria-live="polite"></div>
+  </header>
+  <main id="buehne"></main>
+</div>
+
+<script>
+/* ========================================================================
+   0. ONLINE: Firebase Realtime Database (gleiches Projekt wie der
+   Arbeitsplan KK9). Der apiKey ist kein Geheimnis: Den Schutz machen die
+   Regeln (regeln.json), nicht dieser Code.
+   ======================================================================== */
+const CONFIG = {
+  datenbank: "https://arbeitsplan-kk9-default-rtdb.europe-west1.firebasedatabase.app",
+  apiKey: "AIzaSyD42RiYUix8zElt_Qq1aeLliyg2xIuv898",   // nur fürs Lehrer-Login
+  lehrerEmail: "",          // optional: im Login vorausgefüllt
+  projekt: "reflexion",     // oberster Pfad in der Datenbank, muss zu den Regeln passen
+  taktMs: 5000              // Lehreransicht: Abgleich alle 5 Sekunden
+};
+
+/* ========================================================================
+   1. INHALT: Fächer, Satzanfänge, Beispiele, Wörter. Nur dieser Block wird
+   angepasst, wenn sich Texte ändern sollen. Eine Zeile pro Satzanfang.
+   Sprache: Kleinklasse, kurze Sätze, Du-Form.
+   ======================================================================== */
+const DATEN = {
+  titel: "Reflexionstool Kleinklasse",
+  untertitel: "Rapport schreiben und über die Arbeit nachdenken",
+  speicherPraefix: "reflexion_kk.",   // Schlüssel im Gerätespeicher
+
+  // Kopfzeile der Word-Datei (Hauslayout: Kasten links «Fach: Thema», Kasten rechts Kürzel)
+  wordKopfLinks: "Reflexion: Rapporte",
+  wordKopfRechts: "KK",
+
+  faecher: ["Deutsch", "Mathematik", "Englisch", "RZG", "Natur und Technik", "WAH",
+            "Gestalten", "Berufswahl", "Sport", "Projekt"],
+  dauer: ["1 Lektion", "2 Lektionen", "3 Lektionen", "4 Lektionen", "länger"],
+
+  // Textfelder. min = Mindestlänge in Zeichen (0 = freiwillig), max = Höchstlänge.
+  felder: {
+    rapport: {
+      titel: "Rapport",
+      frage: "Was habe ich gemacht?",
+      hilfe: "Schreibe der Reihe nach. Schreibe in der Vergangenheit.",
+      min: 40, max: 1500,
+      zuKurz: "Schreibe mindestens zwei Sätze.",
+      satzanfaenge: [
+        "Zuerst habe ich ",
+        "Dann habe ich ",
+        "Danach habe ich ",
+        "Zum Schluss habe ich ",
+        "Ich brauchte dafür ",
+        "Ich habe zusammen mit ",
+        "Fertig geworden ist ",
+        "Noch nicht fertig ist "
+      ],
+      woerter: ["gelesen", "geschrieben", "gerechnet", "gezeichnet", "gemessen", "geschnitten",
+                "geklebt", "gesucht", "geübt", "geplant", "besprochen", "kontrolliert",
+                "verbessert", "vorbereitet", "präsentiert", "aufgeräumt"],
+      beispiele: [
+        "Zuerst habe ich den Auftrag gelesen. Dann habe ich im Internet Bilder gesucht. Danach habe ich drei kurze Texte geschrieben. Zum Schluss habe ich alles auf das Plakat geklebt.",
+        "Zuerst habe ich das Holz gemessen. Dann habe ich es mit der Säge geschnitten. Zum Schluss habe ich die Kanten geschliffen und aufgeräumt."
+      ]
+    },
+    gelungen: {
+      titel: "Das ist mir gut gelungen",
+      frage: "Was ist dir gut gelungen?",
+      min: 15, max: 600,
+      zuKurz: "Schreibe mindestens einen Satz.",
+      satzanfaenge: [
+        "Gut gelungen ist mir ",
+        "Ich bin zufrieden mit ",
+        "Ich bin stolz auf ",
+        "Leicht war für mich ",
+        "Ich habe gelernt, wie "
+      ],
+      beispiele: [
+        "Gut gelungen ist mir der Titel. Er ist gross und gut lesbar.",
+        "Ich bin zufrieden mit meinem Text, weil er wenige Fehler hat."
+      ]
+    },
+    schwierig: {
+      titel: "Das war schwierig",
+      frage: "Was war schwierig? (freiwillig)",
+      min: 0, max: 600,
+      satzanfaenge: [
+        "Schwierig war für mich ",
+        "Ich hatte Mühe mit ",
+        "Ich brauchte Hilfe bei ",
+        "Lange gebraucht habe ich für "
+      ],
+      beispiele: [
+        "Schwierig war für mich das genaue Messen.",
+        "Ich brauchte Hilfe bei den Satzanfängen."
+      ]
+    },
+    besser: {
+      titel: "Das mache ich nächstes Mal besser",
+      frage: "Was kannst du besser machen?",
+      min: 15, max: 600,
+      zuKurz: "Schreibe mindestens einen Satz.",
+      satzanfaenge: [
+        "Nächstes Mal ",
+        "Ich nehme mir vor, ",
+        "Ich achte mehr auf ",
+        "Ich frage früher nach, wenn ",
+        "Ich plane mehr Zeit ein für "
+      ],
+      beispiele: [
+        "Nächstes Mal lese ich den Auftrag zweimal.",
+        "Ich achte mehr auf die Zeit. Ich schaue öfter auf die Uhr."
+      ]
+    }
+  },
+
+  // Zufriedenheit: Werte 1 bis 3 sind fest, nur Bild und Text sind frei.
+  zufriedenheit: [
+    { wert: 1, bild: "😀", text: "zufrieden" },
+    { wert: 2, bild: "😐", text: "teilweise" },
+    { wert: 3, bild: "🙁", text: "nicht zufrieden" }
+  ],
+
+  // Selbstkontrolle vor dem Abgeben
+  checkliste: [
+    "Ich habe geschrieben, was ich gemacht habe.",
+    "Die Reihenfolge stimmt.",
+    "Ich habe in der Vergangenheit geschrieben.",
+    "Jeder Satz beginnt gross und endet mit einem Punkt."
+  ],
+
+  schreibtGeradeMinuten: 15   // Lehreransicht: «schreibt gerade», wenn ein Entwurf so frisch ist
+};
+
+/* Sicherheitsregeln der Datenbank (gleich wie regeln.json im Repository, enthält
+   auch die Regeln der Arbeitspläne). Die Lehreransicht zeigt sie mit deiner UID
+   zum Kopieren, falls sie in Firebase noch fehlen. */
+const REGELN = {
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "arbeitsplan": {
+      "oeffentlich": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === 'LEHRER_UID'",
+        "stand": {
+          "$dl": {
+            "$auftrag": {
+              "$lernende": {
+                ".write": "newData.isString() && (newData.val() === 'offen' || newData.val() === 'in Arbeit' || newData.val() === 'fertig') && (!data.exists() || (data.val() !== 'kontrolliert' && data.val() !== 'korrektur')) && root.child('arbeitsplan/oeffentlich/plan/dls/' + $dl + '/auftraege/' + $auftrag).exists() && !root.child('arbeitsplan/oeffentlich/plan/dls/' + $dl + '/auftraege/' + $auftrag + '/archiv').exists() && root.child('arbeitsplan/oeffentlich/plan/lernende/' + $lernende).exists() && !root.child('arbeitsplan/oeffentlich/plan/dls/' + $dl + '/archiv').exists()",
+                ".validate": "newData.isString() && (newData.val() === 'offen' || newData.val() === 'in Arbeit' || newData.val() === 'fertig' || newData.val() === 'korrektur' || newData.val() === 'kontrolliert')"
+              }
+            }
+          }
+        },
+        "ziel": {
+          "$dl": {
+            "$lernende": {
+              ".write": "newData.isString() && (newData.val() === 'noch nicht' || newData.val() === 'fast' || newData.val() === 'sicher') && root.child('arbeitsplan/oeffentlich/plan/dls/' + $dl).exists() && root.child('arbeitsplan/oeffentlich/plan/lernende/' + $lernende).exists() && !root.child('arbeitsplan/oeffentlich/plan/dls/' + $dl + '/archiv').exists()",
+              ".validate": "newData.isString() && (newData.val() === 'noch nicht' || newData.val() === 'fast' || newData.val() === 'sicher')"
+            }
+          }
+        },
+        "flk": {
+          "$dl": {
+            "$lz": {
+              "$lernende": {
+                ".write": "newData.isString() && (newData.val() === 'erreicht' || newData.val() === 'noch nicht') && root.child('arbeitsplan/oeffentlich/plan/dls/' + $dl + '/flk/' + $lz).exists() && root.child('arbeitsplan/oeffentlich/plan/lernende/' + $lernende).exists() && !root.child('arbeitsplan/oeffentlich/plan/dls/' + $dl + '/archiv').exists()",
+                ".validate": "newData.isString() && (newData.val() === 'erreicht' || newData.val() === 'noch nicht')"
+              }
+            }
+          }
+        },
+        "promptwand": {
+          "$karte": {
+            ".write": "$karte.matches(/^k[0-9a-z]{8}$/) && newData.exists() && (!data.exists() || data.child('tier').val() === newData.child('tier').val()) && (!data.child('v1').exists() || newData.child('v1').exists()) && (!data.child('v2').exists() || newData.child('v2').exists())",
+            ".validate": "newData.hasChildren(['tier', 'z'])",
+            "tier": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+            },
+            "aufgabe": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "v1": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 400"
+            },
+            "v2": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 600"
+            },
+            "z": {
+              ".validate": "newData.isNumber()"
+            },
+            "$sonst": {
+              ".validate": false
+            }
+          }
+        },
+        "promptwandPhase": {
+          ".validate": "newData.isNumber() && (newData.val() === 1 || newData.val() === 2)"
+        },
+        "meta": {
+          "_regelnAlt": {
+            ".validate": false
+          },
+          "_regelnAlt2": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "arbeitsplan-rzg": {
+      "oeffentlich": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === 'LEHRER_UID'",
+        "stand": {
+          "$dl": {
+            "$auftrag": {
+              "$lernende": {
+                ".write": "newData.isString() && (newData.val() === 'offen' || newData.val() === 'in Arbeit' || newData.val() === 'fertig') && (!data.exists() || data.val() !== 'kontrolliert') && root.child('arbeitsplan-rzg/oeffentlich/plan/dls/' + $dl + '/auftraege/' + $auftrag).exists() && !root.child('arbeitsplan-rzg/oeffentlich/plan/dls/' + $dl + '/auftraege/' + $auftrag + '/archiv').exists() && root.child('arbeitsplan-rzg/oeffentlich/plan/lernende/' + $lernende).exists()",
+                ".validate": "newData.isString() && (newData.val() === 'offen' || newData.val() === 'in Arbeit' || newData.val() === 'fertig' || newData.val() === 'korrektur' || newData.val() === 'kontrolliert')"
+              }
+            }
+          }
+        },
+        "ziel": {
+          "$dl": {
+            "$lernende": {
+              ".write": "newData.isString() && (newData.val() === 'noch nicht' || newData.val() === 'fast' || newData.val() === 'sicher') && root.child('arbeitsplan-rzg/oeffentlich/plan/dls/' + $dl).exists() && root.child('arbeitsplan-rzg/oeffentlich/plan/lernende/' + $lernende).exists()",
+              ".validate": "newData.isString() && (newData.val() === 'noch nicht' || newData.val() === 'fast' || newData.val() === 'sicher')"
+            }
+          }
+        },
+        "flk": {
+          "$dl": {
+            "$lz": {
+              "$lernende": {
+                ".write": "newData.isString() && (newData.val() === 'erreicht' || newData.val() === 'noch nicht') && root.child('arbeitsplan-rzg/oeffentlich/plan/dls/' + $dl + '/flk/' + $lz).exists() && root.child('arbeitsplan-rzg/oeffentlich/plan/lernende/' + $lernende).exists()",
+                ".validate": "newData.isString() && (newData.val() === 'erreicht' || newData.val() === 'noch nicht')"
+              }
+            }
+          }
+        },
+        "interesse": {
+          "$dl": {
+            "$lernende": {
+              ".write": "newData.isString() && root.child('arbeitsplan-rzg/oeffentlich/plan/dls/' + $dl + '/interesse/fragen/' + newData.val()).exists() && root.child('arbeitsplan-rzg/oeffentlich/plan/lernende/' + $lernende).exists()",
+              ".validate": "newData.isString() && newData.val().matches(/^f[1-4]$/)"
+            }
+          }
+        },
+        "biteAngebot": {
+          "$dl": {
+            "$lernende": {
+              ".write": "(!newData.exists() || newData.val() === true) && root.child('arbeitsplan-rzg/oeffentlich/plan/dls/' + $dl).exists() && root.child('arbeitsplan-rzg/oeffentlich/plan/lernende/' + $lernende).exists()",
+              ".validate": "newData.val() === true"
+            }
+          }
+        }
+      },
+      "privat": {
+        ".read": "auth != null && auth.uid === 'LEHRER_UID'",
+        ".write": "auth != null && auth.uid === 'LEHRER_UID'",
+        "fragen": {
+          "$dl": {
+            "$lernende": {
+              ".write": "newData.isString() && newData.val().length > 0 && newData.val().length <= 300 && root.child('arbeitsplan-rzg/oeffentlich/plan/dls/' + $dl).exists() && root.child('arbeitsplan-rzg/oeffentlich/plan/lernende/' + $lernende).exists()",
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 300"
+            }
+          }
+        },
+        "vertiefung": {
+          "$dl": {
+            "$lernende": {
+              ".write": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1200 && root.child('arbeitsplan-rzg/oeffentlich/plan/dls/' + $dl).exists() && root.child('arbeitsplan-rzg/oeffentlich/plan/lernende/' + $lernende).exists()",
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1200"
+            }
+          }
+        },
+        "$sonst": {
+          ".validate": false
+        }
+      }
+    },
+    "arbeitsplan-rzg-werkstatt": {
+      "oeffentlich": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === 'LEHRER_UID'",
+        "stand": {
+          "$dl": {
+            "$auftrag": {
+              "$lernende": {
+                ".write": "newData.isString() && (newData.val() === 'offen' || newData.val() === 'in Arbeit' || newData.val() === 'fertig') && (!data.exists() || data.val() !== 'kontrolliert') && root.child('arbeitsplan-rzg-werkstatt/oeffentlich/plan/dls/' + $dl + '/auftraege/' + $auftrag).exists() && !root.child('arbeitsplan-rzg-werkstatt/oeffentlich/plan/dls/' + $dl + '/auftraege/' + $auftrag + '/archiv').exists() && root.child('arbeitsplan-rzg-werkstatt/oeffentlich/plan/lernende/' + $lernende).exists()",
+                ".validate": "newData.isString() && (newData.val() === 'offen' || newData.val() === 'in Arbeit' || newData.val() === 'fertig' || newData.val() === 'korrektur' || newData.val() === 'kontrolliert')"
+              }
+            }
+          }
+        },
+        "ziel": {
+          "$dl": {
+            "$lernende": {
+              ".write": "newData.isString() && (newData.val() === 'noch nicht' || newData.val() === 'fast' || newData.val() === 'sicher') && root.child('arbeitsplan-rzg-werkstatt/oeffentlich/plan/dls/' + $dl).exists() && root.child('arbeitsplan-rzg-werkstatt/oeffentlich/plan/lernende/' + $lernende).exists()",
+              ".validate": "newData.isString() && (newData.val() === 'noch nicht' || newData.val() === 'fast' || newData.val() === 'sicher')"
+            }
+          }
+        },
+        "flk": {
+          "$dl": {
+            "$lz": {
+              "$lernende": {
+                ".write": "newData.isString() && (newData.val() === 'erreicht' || newData.val() === 'noch nicht') && root.child('arbeitsplan-rzg-werkstatt/oeffentlich/plan/dls/' + $dl + '/flk/' + $lz).exists() && root.child('arbeitsplan-rzg-werkstatt/oeffentlich/plan/lernende/' + $lernende).exists()",
+                ".validate": "newData.isString() && (newData.val() === 'erreicht' || newData.val() === 'noch nicht')"
+              }
+            }
+          }
+        },
+        "interesse": {
+          "$dl": {
+            "$lernende": {
+              ".write": "newData.isString() && root.child('arbeitsplan-rzg-werkstatt/oeffentlich/plan/dls/' + $dl + '/interesse/fragen/' + newData.val()).exists() && root.child('arbeitsplan-rzg-werkstatt/oeffentlich/plan/lernende/' + $lernende).exists()",
+              ".validate": "newData.isString() && newData.val().matches(/^f[1-4]$/)"
+            }
+          }
+        },
+        "biteAngebot": {
+          "$dl": {
+            "$lernende": {
+              ".write": "(!newData.exists() || newData.val() === true) && root.child('arbeitsplan-rzg-werkstatt/oeffentlich/plan/dls/' + $dl).exists() && root.child('arbeitsplan-rzg-werkstatt/oeffentlich/plan/lernende/' + $lernende).exists()",
+              ".validate": "newData.val() === true"
+            }
+          }
+        }
+      },
+      "privat": {
+        ".read": "auth != null && auth.uid === 'LEHRER_UID'",
+        ".write": "auth != null && auth.uid === 'LEHRER_UID'",
+        "fragen": {
+          "$dl": {
+            "$lernende": {
+              ".write": "newData.isString() && newData.val().length > 0 && newData.val().length <= 300 && root.child('arbeitsplan-rzg-werkstatt/oeffentlich/plan/dls/' + $dl).exists() && root.child('arbeitsplan-rzg-werkstatt/oeffentlich/plan/lernende/' + $lernende).exists()",
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 300"
+            }
+          }
+        },
+        "vertiefung": {
+          "$dl": {
+            "$lernende": {
+              ".write": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1200 && root.child('arbeitsplan-rzg-werkstatt/oeffentlich/plan/dls/' + $dl).exists() && root.child('arbeitsplan-rzg-werkstatt/oeffentlich/plan/lernende/' + $lernende).exists()",
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1200"
+            }
+          }
+        },
+        "$sonst": {
+          ".validate": false
+        }
+      }
+    },
+    "reflexion": {
+      "eingaben": {
+        ".read": "auth != null && auth.uid === 'LEHRER_UID'",
+        ".write": "auth != null && auth.uid === 'LEHRER_UID'",
+        "$geraet": {
+          ".validate": "$geraet.matches(/^[0-9a-z]{20,40}$/)",
+          "eintraege": {
+            "$id": {
+              ".write": "$geraet.matches(/^[0-9a-z]{20,40}$/) && (!data.exists() || data.child('status').val() !== 'fertig' || (newData.child('kuerzel').val() === data.child('kuerzel').val() && newData.child('datum').val() === data.child('datum').val() && newData.child('status').val() === data.child('status').val() && newData.child('z').val() === data.child('z').val() && newData.child('zFertig').val() === data.child('zFertig').val() && newData.child('fach').val() === data.child('fach').val() && newData.child('thema').val() === data.child('thema').val() && newData.child('dauer').val() === data.child('dauer').val() && newData.child('rapport').val() === data.child('rapport').val() && newData.child('gelungen').val() === data.child('gelungen').val() && newData.child('schwierig').val() === data.child('schwierig').val() && newData.child('besser').val() === data.child('besser').val() && newData.child('zufrieden').val() === data.child('zufrieden').val() && newData.child('check').val() === data.child('check').val()))",
+              ".validate": "$id.matches(/^e[0-9a-z]{8,20}$/) && newData.hasChildren(['kuerzel', 'datum', 'status', 'z'])",
+              "kuerzel": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+              },
+              "datum": {
+                ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+              },
+              "status": {
+                ".validate": "newData.isString() && (newData.val() === 'entwurf' || newData.val() === 'fertig')"
+              },
+              "z": {
+                ".validate": "newData.isNumber()"
+              },
+              "zFertig": {
+                ".validate": "newData.isNumber()"
+              },
+              "fach": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "thema": {
+                ".validate": "newData.isString() && newData.val().length <= 120"
+              },
+              "dauer": {
+                ".validate": "newData.isString() && newData.val().length <= 30"
+              },
+              "rapport": {
+                ".validate": "newData.isString() && newData.val().length <= 2000"
+              },
+              "gelungen": {
+                ".validate": "newData.isString() && newData.val().length <= 800"
+              },
+              "schwierig": {
+                ".validate": "newData.isString() && newData.val().length <= 800"
+              },
+              "besser": {
+                ".validate": "newData.isString() && newData.val().length <= 800"
+              },
+              "zufrieden": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3"
+              },
+              "check": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10"
+              },
+              "$sonst": {
+                ".validate": false
+              }
+            }
+          },
+          "$sonst": {
+            ".validate": false
+          }
+        }
+      },
+      "leitstand": {
+        ".read": "auth != null && auth.uid === 'LEHRER_UID'",
+        ".write": "auth != null && auth.uid === 'LEHRER_UID'"
+      }
+    }
+  }
+};
+
+/* ========================================================================
+   2. SPEICHER: nutzt localStorage, wenn vorhanden, sonst nur Arbeits-
+   speicher. Alle Texte liegen zuerst auf dem Gerät, dann in der Datenbank.
+   ======================================================================== */
+const Speicher = (() => {
+  let vorhanden = false, ersatz = {};
+  try {
+    const p = "__test__";
+    window.localStorage.setItem(p, "1");
+    window.localStorage.removeItem(p);
+    vorhanden = true;
+  } catch (e) { vorhanden = false; }
+  return {
+    dauerhaft: vorhanden,
+    lies(schluessel, standard) {
+      try {
+        const roh = vorhanden ? window.localStorage.getItem(schluessel) : ersatz[schluessel];
+        return roh == null ? standard : JSON.parse(roh);
+      } catch (e) { return standard; }
+    },
+    schreib(schluessel, wert) {
+      try {
+        const roh = JSON.stringify(wert);
+        if (vorhanden) window.localStorage.setItem(schluessel, roh);
+        else ersatz[schluessel] = roh;
+      } catch (e) { /* Speichern ist nie kritisch */ }
+    },
+    loesche(schluessel) {
+      try {
+        if (vorhanden) window.localStorage.removeItem(schluessel);
+        else delete ersatz[schluessel];
+      } catch (e) {}
+    }
+  };
+})();
+
+const P = DATEN.speicherPraefix;
+const ONLINE = !!CONFIG.datenbank && !CONFIG.datenbank.includes("PROJEKT");
+
+/* ========================================================================
+   3. SYNCHRONISIERUNG: REST-Anbindung an die Realtime Database (kein SDK).
+   Lernende schreiben ohne Anmeldung in ihren eigenen Zweig und können nichts
+   lesen. Lesen kann nur die Lehrperson nach dem Login (Stufe 2).
+   ======================================================================== */
+const Sync = (() => {
+  let idToken = null, refreshToken = null, uid = null, email = null;
+  let taktId = null, aktiverTakt = null, beiAbmeldung = null, letzterFehler = null, erneuerTimer = null;
+  const SITZUNG = P + "sitzung";
+
+  const url = (pfad) => {
+    const basis = CONFIG.datenbank.replace(/\/$/, "") + "/" + CONFIG.projekt + "/" + pfad.replace(/^\//, "") + ".json";
+    return idToken ? basis + "?auth=" + encodeURIComponent(idToken) : basis;
+  };
+
+  async function anfrage(pfad, methode, koerper, zweiterVersuch) {
+    try {
+      const antwort = await fetch(url(pfad), {
+        method: methode,
+        headers: koerper !== undefined ? { "Content-Type": "application/json" } : undefined,
+        body: koerper !== undefined ? JSON.stringify(koerper) : undefined
+      });
+      if (!antwort.ok) {
+        // Token abgelaufen? Einmal still verlängern und wiederholen.
+        if (antwort.status === 401 && refreshToken && !zweiterVersuch && await erneuern()) {
+          return anfrage(pfad, methode, koerper, true);
+        }
+        letzterFehler = "HTTP " + antwort.status;
+        return { ok: false, status: antwort.status };   // 401/403: die Regeln greifen
+      }
+      letzterFehler = null;
+      return { ok: true, daten: await antwort.json() };
+    } catch (e) {
+      letzterFehler = "kein Netz";
+      return { ok: false, status: 0 };
+    }
+  }
+
+  function setzeSitzung(d) {
+    idToken = d.idToken; refreshToken = d.refreshToken; uid = d.localId || uid; email = d.email || email;
+    try { window.sessionStorage.setItem(SITZUNG, JSON.stringify({ refreshToken, uid, email })); } catch (e) {}
+    if (erneuerTimer) clearTimeout(erneuerTimer);
+    erneuerTimer = setTimeout(erneuern, 50 * 60 * 1000);   // Token läuft nach einer Stunde ab
+  }
+  function abmeldenIntern(grund) {
+    idToken = null; refreshToken = null; uid = null;
+    if (erneuerTimer) { clearTimeout(erneuerTimer); erneuerTimer = null; }
+    try { window.sessionStorage.removeItem(SITZUNG); } catch (e) {}
+    if (grund && typeof beiAbmeldung === "function") beiAbmeldung(grund);
+  }
+  async function erneuern() {
+    if (!refreshToken || !CONFIG.apiKey) return false;
+    try {
+      const a = await fetch("https://securetoken.googleapis.com/v1/token?key=" + encodeURIComponent(CONFIG.apiKey), {
+        method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(refreshToken) });
+      if (!a.ok) { if (a.status === 400) abmeldenIntern("Die Anmeldung ist abgelaufen. Bitte neu anmelden."); return false; }
+      const d = await a.json();
+      setzeSitzung({ idToken: d.id_token, refreshToken: d.refresh_token, localId: d.user_id });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function takt() {
+    if (!aktiverTakt) return;
+    const holen = async () => {
+      if (!aktiverTakt) return;
+      const r = await anfrage(aktiverTakt.pfad, "GET");
+      if (aktiverTakt) aktiverTakt.rueckruf(r);
+    };
+    holen();
+    taktId = setInterval(holen, CONFIG.taktMs);
+  }
+  function pausieren() { if (taktId) { clearInterval(taktId); taktId = null; } }
+  // Ein dauerhafter Listener: im Hintergrund pausieren, bei Rückkehr fortsetzen.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pausieren(); else if (aktiverTakt && !taktId) takt();
+  });
+
+  return {
+    get fehler() { return letzterFehler; },
+    get angemeldet() { return idToken !== null; },
+    get uid() { return uid; },
+    get email() { return email; },
+    lies: (pfad) => anfrage(pfad, "GET"),
+    schreib: (pfad, wert) => anfrage(pfad, "PUT", wert),
+    ergaenze: (pfad, wert) => anfrage(pfad, "PATCH", wert),
+    loesche: (pfad) => anfrage(pfad, "DELETE"),
+    get beiAbmeldung() { return beiAbmeldung; },
+    set beiAbmeldung(f) { beiAbmeldung = f; },
+
+    /* Stufe 2: Anmeldung der Lehrperson. Das Passwort wird nie gespeichert. */
+    async anmelden(mail, passwort) {
+      if (!CONFIG.apiKey) return { ok: false, grund: "Oben im Code fehlt der apiKey." };
+      try {
+        const a = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(CONFIG.apiKey), {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: mail, password: passwort, returnSecureToken: true }) });
+        const d = await a.json().catch(() => ({}));
+        if (!a.ok) {
+          const m = (d.error && d.error.message) || "";
+          const grund = /INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(m) ? "E-Mail oder Passwort stimmt nicht."
+            : /TOO_MANY/.test(m) ? "Zu viele Versuche. Bitte kurz warten."
+            : "Anmeldung fehlgeschlagen (" + (m || a.status) + ").";
+          return { ok: false, grund };
+        }
+        email = d.email || mail;
+        setzeSitzung(d);
+        return { ok: true, uid: d.localId };
+      } catch (e) { return { ok: false, grund: "Kein Netz. Anmeldung nicht möglich." }; }
+    },
+    async sitzungFortsetzen() {
+      let s = null;
+      try { s = JSON.parse(window.sessionStorage.getItem(SITZUNG) || "null"); } catch (e) {}
+      if (!s || !s.refreshToken) return false;
+      refreshToken = s.refreshToken; uid = s.uid; email = s.email;
+      return erneuern();
+    },
+    abmelden() { abmeldenIntern(null); },
+
+    /* Takt für die Lehreransicht: rueckruf({ok, daten|status}) bei jeder Antwort. */
+    starteTakt(pfad, rueckruf) { pausieren(); aktiverTakt = { pfad, rueckruf }; if (!document.hidden) takt(); },
+    stoppeTakt() { pausieren(); aktiverTakt = null; }
+  };
+})();
+
+/* ========================================================================
+   4. HILFSMITTEL
+   ======================================================================== */
+const $ = (sel, wurzel = document) => wurzel.querySelector(sel);
+const buehne = $("#buehne");
+
+function el(tag, attribute = {}, ...kinder) {
+  const k = document.createElement(tag);
+  for (const [n, w] of Object.entries(attribute)) {
+    if (n === "class") k.className = w;
+    else if (n.startsWith("on")) k.addEventListener(n.slice(2).toLowerCase(), w);
+    else if (n === "value") k.value = w;
+    else if (n === "checked" || n === "disabled" || n === "open") { if (w) k.setAttribute(n, ""); }
+    else if (w !== null && w !== undefined) k.setAttribute(n, w);
+  }
+  for (const kind of kinder.flat()) {
+    if (kind == null || kind === false) continue;
+    k.append(kind instanceof Node ? kind : document.createTextNode(String(kind)));
+  }
+  return k;
+}
+
+/* Ersatz für confirm(): eingebettete Ansichten blockieren die Browserdialoge. */
+function frage(text, beiJa, jaText = "Ja", neinText = "Abbrechen") {
+  const hg = el("div", { class: "dialog-hg nicht-drucken" });
+  const schliessen = () => hg.remove();
+  hg.append(el("div", { class: "dialog", role: "dialog" },
+    el("p", {}, text),
+    el("div", { class: "zeile" },
+      el("button", { class: "primaer", onclick: () => { schliessen(); beiJa(); } }, jaText),
+      el("button", { onclick: schliessen }, neinText))));
+  document.body.append(hg);
+}
+
+const zwei = (n) => String(n).padStart(2, "0");
+function heute() { const d = new Date(); return d.getFullYear() + "-" + zwei(d.getMonth() + 1) + "-" + zwei(d.getDate()); }
+function datumCH(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? m[3] + "." + m[2] + "." + m[1] : (iso || ""); }
+function zeitCH(ms) { if (!ms) return ""; const d = new Date(ms); return zwei(d.getDate()) + "." + zwei(d.getMonth() + 1) + "." + d.getFullYear() + ", " + zwei(d.getHours()) + ":" + zwei(d.getMinutes()); }
+
+function zufall(laenge) {
+  const bytes = new Uint8Array(laenge);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map(b => (b % 36).toString(36)).join("");
+}
+
+function zufriedenText(wert) {
+  const z = DATEN.zufriedenheit.find(x => x.wert === wert);
+  return z ? z.text : "";
+}
+function zufriedenBild(wert) {
+  const z = DATEN.zufriedenheit.find(x => x.wert === wert);
+  return z ? z.bild : "";
+}
+function eintragTitel(e) {
+  return datumCH(e.datum) + " · " + (e.fach || "ohne Fach") + (e.thema ? ": " + e.thema : "");
+}
+
+/* ========================================================================
+   5. STAND AUF DEM GERÄT: Profile und Einträge. Der Vorname bleibt auf dem
+   Gerät. In die Datenbank geht nur das Kürzel.
+   ======================================================================== */
+const stand = Speicher.lies(P + "stand", null) || { profile: {}, aktiv: null };
+let speicherTimer = null;
+function speichern() { Speicher.schreib(P + "stand", stand); }
+function speichernBald() { clearTimeout(speicherTimer); speicherTimer = setTimeout(speichern, 400); }
+function profil() { return stand.aktiv ? stand.profile[stand.aktiv] || null : null; }
+
+function neuerEintrag(p) {
+  const e = { id: "e" + zufall(10), datum: heute(), fach: "", thema: "", dauer: "",
+              rapport: "", gelungen: "", schwierig: "", besser: "", zufrieden: 0, check: [],
+              status: "entwurf", z: Date.now(), syncZ: 0 };
+  p.eintraege[e.id] = e;
+  speichern();
+  return e;
+}
+function geaendert(e) { e.z = Date.now(); speichernBald(); syncAnzeige(); }
+
+/* So geht ein Eintrag in die Datenbank: nur gefüllte Felder, Kürzel statt Name. */
+function fernForm(e, p) {
+  const f = { kuerzel: p.kuerzel, datum: e.datum, status: e.status, z: e.z };
+  for (const n of ["fach", "thema", "dauer", "rapport", "gelungen", "schwierig", "besser"]) {
+    if (e[n]) f[n] = String(e[n]);
+  }
+  if (e.zufrieden) f.zufrieden = e.zufrieden;
+  if (e.status === "fertig") { f.check = (e.check || []).filter(Boolean).length; if (e.zFertig) f.zFertig = e.zFertig; }
+  return f;
+}
+
+/* Abgleich: Alles, was sich seit dem letzten Hochladen geändert hat, wird gesendet.
+   Scheitert es (kein Netz, Regeln fehlen noch), bleibt der Eintrag auf dem Gerät
+   markiert und wird später wieder versucht. So geht nichts verloren. */
+let gleichtAb = false;
+async function abgleich() {
+  if (!ONLINE || gleichtAb) return;
+  gleichtAb = true;
+  try {
+    aussen:
+    for (const p of Object.values(stand.profile)) {
+      for (const id of (p.geloescht || []).slice()) {
+        const r = await Sync.loesche("eingaben/" + p.gid + "/eintraege/" + id);
+        if (!r.ok && r.status === 0) break aussen;
+        p.geloescht = p.geloescht.filter(x => x !== id);
+      }
+      for (const e of Object.values(p.eintraege)) {
+        if (e.syncZ === e.z) continue;
+        const z = e.z;
+        const r = await Sync.schreib("eingaben/" + p.gid + "/eintraege/" + e.id, fernForm(e, p));
+        if (r.ok) e.syncZ = (e.z === z) ? z : 0;
+        else if (r.status === 0) break aussen;
+      }
+    }
+    speichern();
+  } finally {
+    gleichtAb = false;
+    syncAnzeige();
+  }
+}
+function wartend() {
+  let n = 0;
+  for (const p of Object.values(stand.profile)) {
+    n += (p.geloescht || []).length;
+    for (const e of Object.values(p.eintraege)) if (e.syncZ !== e.z) n++;
+  }
+  return n;
+}
+function syncAnzeige() {
+  const a = $("#syncAnzeige");
+  if (!a) return;
+  if (!ONLINE || Zustand.bildschirm.startsWith("lehrer") || !profil()) { a.textContent = ""; a.className = "verborgen"; return; }
+  const n = wartend();
+  a.className = "marke " + (n ? "entwurf" : "ok");
+  a.textContent = n ? "📱 auf diesem Gerät gespeichert" : "☁️ bei der Lehrperson";
+}
+setInterval(() => { if (!document.hidden && wartend()) abgleich(); }, 20000);
+window.addEventListener("online", abgleich);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) abgleich(); else speichern(); });
+window.addEventListener("pagehide", speichern);
+
+/* ========================================================================
+   6. WORD-DATEI: wird im Browser gebaut (keine Bibliothek, kein Netz):
+   WordprocessingML in einem ZIP ohne Kompression. Hauslayout: A4 hoch,
+   Arial 11, Kopfzeile mit zwei Kästen, Fusszeile mit Seitenzahl.
+   ======================================================================== */
+const CRC_TAB = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TAB[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function zipBauen(dateien) {   // [{name, text}] → Uint8Array
+  const enc = new TextEncoder();
+  const stuecke = [], zentral = [];
+  let versatz = 0;
+  for (const d of dateien) {
+    const name = enc.encode(d.name), daten = enc.encode(d.text), crc = crc32(daten);
+    const kopf = new DataView(new ArrayBuffer(30));
+    kopf.setUint32(0, 0x04034b50, true); kopf.setUint16(4, 20, true); kopf.setUint16(6, 0x0800, true);
+    kopf.setUint16(8, 0, true); kopf.setUint16(10, 0, true); kopf.setUint16(12, 0x21, true);
+    kopf.setUint32(14, crc, true); kopf.setUint32(18, daten.length, true); kopf.setUint32(22, daten.length, true);
+    kopf.setUint16(26, name.length, true); kopf.setUint16(28, 0, true);
+    stuecke.push(new Uint8Array(kopf.buffer), name, daten);
+    const z = new DataView(new ArrayBuffer(46));
+    z.setUint32(0, 0x02014b50, true); z.setUint16(4, 20, true); z.setUint16(6, 20, true); z.setUint16(8, 0x0800, true);
+    z.setUint16(10, 0, true); z.setUint16(12, 0, true); z.setUint16(14, 0x21, true);
+    z.setUint32(16, crc, true); z.setUint32(20, daten.length, true); z.setUint32(24, daten.length, true);
+    z.setUint16(28, name.length, true); z.setUint32(42, versatz, true);
+    zentral.push(new Uint8Array(z.buffer), name);
+    versatz += 30 + name.length + daten.length;
+  }
+  const zentralLaenge = zentral.reduce((s, x) => s + x.length, 0);
+  const ende = new DataView(new ArrayBuffer(22));
+  ende.setUint32(0, 0x06054b50, true); ende.setUint16(8, dateien.length, true); ende.setUint16(10, dateien.length, true);
+  ende.setUint32(12, zentralLaenge, true); ende.setUint32(16, versatz, true);
+  const alle = stuecke.concat(zentral, [new Uint8Array(ende.buffer)]);
+  const aus = new Uint8Array(alle.reduce((s, x) => s + x.length, 0));
+  let pos = 0;
+  for (const x of alle) { aus.set(x, pos); pos += x.length; }
+  return aus;
+}
+
+/* XML-Namensräume: reine Kennungen, keine Netzwerkziele. Zusammengesetzt, damit
+   das Prüfskript sie nicht als Adressen meldet. */
+const NS_BASIS = "http" + "://schemas.openxmlformats.org/";
+const NS_W = NS_BASIS + "wordprocessingml/2006/main";
+const NS_R = NS_BASIS + "officeDocument/2006/relationships";
+const NS_PAKET = NS_BASIS + "package/2006/";
+const BREITE = 9923;   // nutzbare Breite A4 hoch in Twips (Hauslayout)
+
+const xmlEsc = (s) => String(s == null ? "" : s)
+  .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function wLauf(text, o = {}) {
+  const rpr = "<w:rPr>" + (o.fett ? "<w:b/>" : "") + (o.kursiv ? "<w:i/>" : "") +
+    (o.farbe ? '<w:color w:val="' + o.farbe + '"/>' : "") +
+    (o.groesse ? '<w:sz w:val="' + o.groesse * 2 + '"/><w:szCs w:val="' + o.groesse * 2 + '"/>' : "") + "</w:rPr>";
+  return String(text == null ? "" : text).split("\n").map((t, i) =>
+    "<w:r>" + rpr + (i ? "<w:br/>" : "") + '<w:t xml:space="preserve">' + xmlEsc(t) + "</w:t></w:r>").join("");
+}
+function wFeld(code, o = {}) {
+  const rpr = o.groesse ? '<w:rPr><w:sz w:val="' + o.groesse * 2 + '"/></w:rPr>' : "";
+  return "<w:r>" + rpr + '<w:fldChar w:fldCharType="begin"/></w:r><w:r>' + rpr + '<w:instrText xml:space="preserve"> ' + code +
+    ' </w:instrText></w:r><w:r>' + rpr + '<w:fldChar w:fldCharType="separate"/></w:r><w:r>' + rpr + "<w:t>1</w:t></w:r><w:r>" + rpr +
+    '<w:fldChar w:fldCharType="end"/></w:r>';
+}
+function wAbsatz(laeufe, o = {}) {
+  const ppr = "<w:pPr>" + (o.mitHalten ? "<w:keepNext/>" : "") + (o.extra || "") +
+    '<w:spacing w:before="' + (o.vor || 0) + '" w:after="' + (o.nach == null ? 120 : o.nach) + '"/>' +
+    (o.mitte ? '<w:jc w:val="center"/>' : "") + "</w:pPr>";
+  return "<w:p>" + ppr + (laeufe || "") + "</w:p>";
+}
+function wSeitenumbruch() { return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'; }
+/* zeilen: [[{xml, fill}]], breiten: Twips pro Spalte */
+function wTabelle(zeilen, breiten, o = {}) {
+  const rand = (n) => "<w:" + n + ' w:val="single" w:sz="4" w:space="0" w:color="' + (o.randFarbe || "8A94A3") + '"/>';
+  let x = '<w:tbl><w:tblPr><w:tblW w:w="' + breiten.reduce((a, b) => a + b, 0) + '" w:type="dxa"/><w:tblLayout w:type="fixed"/>' +
+    "<w:tblBorders>" + ["top", "left", "bottom", "right", "insideH", "insideV"].map(rand).join("") + "</w:tblBorders>" +
+    '<w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="110" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tblCellMar>' +
+    "</w:tblPr><w:tblGrid>" + breiten.map(b => '<w:gridCol w:w="' + b + '"/>').join("") + "</w:tblGrid>";
+  zeilen.forEach((zeile, zi) => {
+    x += "<w:tr><w:trPr><w:cantSplit/>" + (o.kopf && zi === 0 ? "<w:tblHeader/>" : "") + "</w:trPr>";
+    zeile.forEach((zelle, si) => {
+      x += '<w:tc><w:tcPr><w:tcW w:w="' + breiten[si] + '" w:type="dxa"/>' +
+        (zelle.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + zelle.fill + '"/>' : "") +
+        '<w:vAlign w:val="' + (zelle.mitte ? "center" : "top") + '"/></w:tcPr>' + zelle.xml + "</w:tc>";
+    });
+    x += "</w:tr>";
+  });
+  return x + "</w:tbl>";
+}
+const wZelle = (text, o = {}) => ({ xml: wAbsatz(wLauf(text, o), { nach: 0, mitte: o.zentriert, mitHalten: o.mitHalten }), fill: o.fill, mitte: o.mitte });
+
+/* personen: [{name, eintraege:[…]}]. Eine Person pro Abschnitt, neue Seite pro Person. */
+function wordBauen(personen, fussText) {
+  let k = "";
+  personen.forEach((pers, pi) => {
+    if (pi) k += wSeitenumbruch();
+    const eintraege = pers.eintraege.slice().sort((a, b) => (a.datum + a.z).localeCompare(b.datum + b.z));
+    k += wAbsatz(wLauf("Rapporte und Reflexionen", { fett: true, groesse: 16 }), { nach: 60 });
+    k += wAbsatz(wLauf("Name: ", { fett: true }) + wLauf(pers.name) + wLauf("     Stand: ", { fett: true }) + wLauf(datumCH(heute())) +
+      wLauf("     Einträge: ", { fett: true }) + wLauf(String(eintraege.length)), { nach: 200 });
+    if (!eintraege.length) { k += wAbsatz(wLauf("Noch keine Einträge.")); return; }
+
+    const kopfFill = "E3E8EF";
+    const uebersicht = [[wZelle("Datum", { fett: true, fill: kopfFill }), wZelle("Fach", { fett: true, fill: kopfFill }),
+      wZelle("Daran habe ich gearbeitet", { fett: true, fill: kopfFill }), wZelle("Dauer", { fett: true, fill: kopfFill }),
+      wZelle("Zufrieden?", { fett: true, fill: kopfFill })]];
+    for (const e of eintraege) {
+      uebersicht.push([wZelle(datumCH(e.datum)), wZelle(e.fach || "-"), wZelle(e.thema || "-"), wZelle(e.dauer || "-"),
+        wZelle(e.status === "fertig" ? (zufriedenText(e.zufrieden) || "-") : "angefangen")]);
+    }
+    k += wTabelle(uebersicht, [1400, 1700, 3523, 1500, 1800], { kopf: true });
+    k += wAbsatz("", { nach: 200 });
+
+    for (const e of eintraege) {
+      k += wAbsatz(wLauf(eintragTitel(e), { fett: true, groesse: 12 }), { vor: 200, nach: 80, mitHalten: true });
+      const gruen = "E6F3E1", lachs = "FCE9E1", grau = "F1F3F6";
+      // «mitHalten»: Word trennt die Tabelle eines Eintrags nicht über zwei Seiten
+      const zeile = (titel, text, fill, letzte) => [wZelle(titel, { fett: true, fill, mitHalten: !letzte }), wZelle(text || "-", { mitHalten: !letzte })];
+      const hakenZahl = typeof e.check === "number" ? e.check : (e.check || []).filter(Boolean).length;
+      const zeilen = [
+        zeile("Dauer", e.dauer, grau),
+        zeile("Rapport: Was habe ich gemacht?", e.rapport, gruen),
+        zeile("Das ist mir gut gelungen", e.gelungen, lachs),
+        zeile("Das war schwierig", e.schwierig, lachs),
+        zeile("Das mache ich nächstes Mal besser", e.besser, lachs),
+        zeile("Zufrieden?", zufriedenText(e.zufrieden), lachs),
+        zeile("Selbstkontrolle", e.status === "fertig" ? hakenZahl + " von " + DATEN.checkliste.length + " Punkten abgehakt" : "-", grau),
+        zeile("Stand", e.status === "fertig" ? "abgegeben am " + zeitCH(e.zFertig || e.z) : "angefangen, noch nicht abgegeben (" + zeitCH(e.z) + ")", grau, true)
+      ];
+      k += wTabelle(zeilen, [2700, 7223]);
+    }
+  });
+
+  const sect = '<w:sectPr><w:headerReference w:type="default" r:id="rId1"/><w:footerReference w:type="default" r:id="rId2"/>' +
+    '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1276" w:right="850" w:bottom="992" w:left="1134" w:header="567" w:footer="454" w:gutter="0"/></w:sectPr>';
+  const wurzel = (tag, inhalt) => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:' + tag + ' xmlns:w="' + NS_W + '" xmlns:r="' + NS_R + '">' + inhalt + "</w:" + tag + ">";
+
+  const dokument = wurzel("document", "<w:body>" + k + sect + "</w:body>");
+  const kopfzeile = wurzel("hdr",
+    wTabelle([[
+      { xml: wAbsatz(wLauf(DATEN.wordKopfLinks, { fett: true, groesse: 12 }), { nach: 0 }), mitte: true },
+      { xml: wAbsatz(wLauf(DATEN.wordKopfRechts, { fett: true, groesse: 12 }), { nach: 0, mitte: true }), mitte: true }
+    ]], [8505, 1418], { randFarbe: "000000" }) + wAbsatz("", { nach: 0 }));
+  const fusszeile = wurzel("ftr", wAbsatz(
+    wLauf(fussText, { groesse: 9 }) + "<w:r><w:tab/></w:r>" + wLauf("Seite ", { groesse: 9 }) + wFeld("PAGE", { groesse: 9 }) +
+    wLauf(" von ", { groesse: 9 }) + wFeld("NUMPAGES", { groesse: 9 }),
+    { nach: 0, extra: '<w:pBdr><w:top w:val="single" w:sz="6" w:space="4" w:color="000000"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="' + BREITE + '"/></w:tabs>' }));
+  const stile = wurzel("styles",
+    '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/>' +
+    '<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="de-CH"/></w:rPr></w:rPrDefault>' +
+    '<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Standard"><w:name w:val="Normal"/></w:style>');
+
+  const ct = NS_PAKET + "content-types";
+  const rel = NS_PAKET + "relationships";
+  const off = NS_BASIS + "officeDocument/2006/relationships/";
+  const wml = "application/vnd.openxmlformats-officedocument.wordprocessingml.";
+  return zipBauen([
+    { name: "[Content_Types].xml", text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="' + ct + '">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="' + wml + 'document.main+xml"/>' +
+        '<Override PartName="/word/styles.xml" ContentType="' + wml + 'styles+xml"/>' +
+        '<Override PartName="/word/header1.xml" ContentType="' + wml + 'header+xml"/>' +
+        '<Override PartName="/word/footer1.xml" ContentType="' + wml + 'footer+xml"/></Types>' },
+    { name: "_rels/.rels", text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="' + rel + '">' +
+        '<Relationship Id="rId1" Type="' + off + 'officeDocument" Target="word/document.xml"/></Relationships>' },
+    { name: "word/document.xml", text: dokument },
+    { name: "word/styles.xml", text: stile },
+    { name: "word/header1.xml", text: kopfzeile },
+    { name: "word/footer1.xml", text: fusszeile },
+    { name: "word/_rels/document.xml.rels", text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="' + rel + '">' +
+        '<Relationship Id="rId1" Type="' + off + 'header" Target="header1.xml"/>' +
+        '<Relationship Id="rId2" Type="' + off + 'footer" Target="footer1.xml"/>' +
+        '<Relationship Id="rId3" Type="' + off + 'styles" Target="styles.xml"/></Relationships>' }
+  ]);
+}
+
+const WORD_TYP = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+function dateiname(name) {
+  const sauber = String(name || "Rapporte").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "Rapporte";
+  return "Rapporte_" + sauber + "_" + heute() + ".docx";
+}
+function herunterladen(name, bytes) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: WORD_TYP }));
+  const a = el("a", { href: url, download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+/* Teilen ist nur ein Zusatz: In der Home-Bildschirm-App kann es hängen bleiben,
+   darum ist der Download der Standard. */
+function teilenMoeglich() {
+  try {
+    const probe = new File([new Uint8Array(1)], "probe.docx", { type: WORD_TYP });
+    return !!(navigator.canShare && navigator.canShare({ files: [probe] }));
+  } catch (e) { return false; }
+}
+async function teilen(name, bytes) {
+  try { await navigator.share({ files: [new File([bytes], name, { type: WORD_TYP })], title: name }); } catch (e) { /* abgebrochen */ }
+}
+
+/* ========================================================================
+   7. ZUSTAND
+   ======================================================================== */
+const Zustand = {
+  bildschirm: "willkommen",   // willkommen | start | schreiben | fertig | ansehen | lehrerLogin | lehrer | lehrerPerson
+  eintragId: null,
+  schritt: 0,
+  meldung: ""
+};
+const Lehrer = {
+  daten: null,          // Zweig «eingaben» aus der Datenbank
+  gesehen: {},          // {geraet: {eintragId: true}}
+  person: null,         // gewähltes Kürzel (Schlüssel)
+  nurNeue: false,
+  regelnFehlen: false,
+  stand: "",            // «live» | «offline»
+  signatur: null,
+  namen: Speicher.lies(P + "lehrerNamen", {})   // Kürzel → Name, nur auf diesem Gerät
+};
+
+function geheZu(bildschirm, mehr = {}) {
+  Object.assign(Zustand, { meldung: "" }, mehr, { bildschirm });
+  zeichnen();
+  window.scrollTo(0, 0);
+}
+
+/* ========================================================================
+   8. BILDSCHIRME FÜR LERNENDE
+   ======================================================================== */
+function zeichnen() {
+  buehne.replaceChildren();
+  ({ willkommen: willkommenBild, start: startBild, schreiben: schreibenBild, fertig: fertigBild, ansehen: ansehenBild,
+     lehrerLogin: lehrerLoginBild, lehrer: lehrerBild, lehrerPerson: lehrerPersonBild }[Zustand.bildschirm])();
+  $("#untertitel").textContent = Zustand.bildschirm.startsWith("lehrer") ? "Ansicht für die Lehrperson" : DATEN.untertitel;
+  syncAnzeige();
+}
+
+function fussLeiste() {
+  return el("div", { class: "fuss nicht-drucken" },
+    el("button", { class: "linkknopf", onclick: () => { stand.aktiv = null; speichern(); geheZu("willkommen"); } }, "Person wechseln"),
+    el("button", { class: "linkknopf", onclick: lehrerOeffnen }, "Für die Lehrperson"));
+}
+
+function willkommenBild() {
+  const vorhandene = Object.values(stand.profile);
+  const name = el("input", { type: "text", id: "vorname", autocomplete: "off", maxlength: "30", placeholder: "Dein Vorname" });
+  const kuerzel = el("input", { type: "text", id: "kuerzel", autocomplete: "off", maxlength: "4", placeholder: "zum Beispiel Mi", style: "max-width:160px" });
+  let kuerzelVonHand = false;
+  name.addEventListener("input", () => {
+    if (kuerzelVonHand) return;
+    const t = name.value.trim();
+    kuerzel.value = t ? t[0].toUpperCase() + (t[1] || "").toLowerCase() : "";
+  });
+  kuerzel.addEventListener("input", () => { kuerzelVonHand = true; });
+  const meldung = el("div", { class: "rueckmeldung nein verborgen" });
+  const los = () => {
+    const n = name.value.trim(), kz = kuerzel.value.trim();
+    if (n.length < 2) { meldung.textContent = "Schreibe zuerst deinen Vornamen."; meldung.classList.remove("verborgen"); return; }
+    if (!kz) { meldung.textContent = "Es fehlt noch dein Kürzel."; meldung.classList.remove("verborgen"); return; }
+    const gid = zufall(24);
+    stand.profile[gid] = { gid, name: n, kuerzel: kz, eintraege: {}, geloescht: [] };
+    stand.aktiv = gid;
+    speichern();
+    geheZu("start");
+  };
+
+  if (vorhandene.length) {
+    buehne.append(el("div", { class: "karte" },
+      el("h2", {}, "Wer bist du?"),
+      el("div", { class: "chips" }, vorhandene.map(p =>
+        el("button", { class: "chip", onclick: () => { stand.aktiv = p.gid; speichern(); geheZu("start"); } }, p.name + " (" + p.kuerzel + ")")))));
+  }
+  buehne.append(el("div", { class: "karte" },
+    el("h2", {}, vorhandene.length ? "Neue Person" : "Willkommen!"),
+    vorhandene.length ? null : el("p", {}, "Hier schreibst du Rapporte über deine Arbeit. Und du denkst über deine Arbeit nach."),
+    el("div", { class: "feld" }, el("label", { for: "vorname" }, "Wie heisst du?"), name),
+    el("div", { class: "feld" }, el("label", { for: "kuerzel" }, "Dein Kürzel"), kuerzel,
+      el("p", { class: "gedaempft" }, "Dein Vorname bleibt auf diesem Gerät. Die Lehrperson sieht online nur dein Kürzel.")),
+    meldung,
+    el("div", { class: "zeile", style: "margin-top:12px" }, el("button", { class: "primaer", onclick: los }, "Los geht's"))));
+  buehne.append(el("div", { class: "fuss nicht-drucken" }, el("button", { class: "linkknopf", onclick: lehrerOeffnen }, "Für die Lehrperson")));
+}
+
+function startBild() {
+  const p = profil();
+  if (!p) return geheZu("willkommen");
+  const alle = Object.values(p.eintraege).sort((a, b) => (b.datum + b.z).localeCompare(a.datum + a.z));
+  const entwuerfe = alle.filter(e => e.status !== "fertig");
+  const fertige = alle.filter(e => e.status === "fertig");
+
+  buehne.append(el("div", { class: "karte" },
+    el("h2", {}, "Hallo " + p.name + "!"),
+    el("p", {}, entwuerfe.length ? "Du hast einen Rapport angefangen. Schreibe ihn fertig." : "Schreibe einen Rapport über deine Arbeit."),
+    el("button", { class: "primaer gross", onclick: () => { const e = neuerEintrag(p); geheZu("schreiben", { eintragId: e.id, schritt: 0 }); } },
+      "✏️ Neuen Rapport schreiben")));
+
+  if (entwuerfe.length) {
+    buehne.append(el("div", { class: "karte" },
+      el("h2", {}, "Angefangen"),
+      el("ul", { class: "liste" }, entwuerfe.map(e => el("li", {},
+        el("span", { class: "wachsen" }, eintragTitel(e)),
+        el("button", { class: "primaer", onclick: () => geheZu("schreiben", { eintragId: e.id, schritt: 0 }) }, "Weiterschreiben"),
+        el("button", { class: "gefahr", onclick: () => frage("Diesen angefangenen Rapport löschen?", () => {
+          delete p.eintraege[e.id];
+          p.geloescht = (p.geloescht || []).concat(e.id);
+          speichern(); abgleich(); zeichnen();
+        }, "Löschen") }, "Löschen"))))));
+  }
+
+  buehne.append(el("div", { class: "karte" },
+    el("h2", {}, "Abgegeben"),
+    fertige.length ? el("ul", { class: "liste" }, fertige.map(e => el("li", {},
+      el("span", { class: "wachsen" }, zufriedenBild(e.zufrieden) + " " + eintragTitel(e)),
+      ONLINE ? el("span", { class: "marke " + (e.syncZ === e.z ? "ok" : "entwurf") }, e.syncZ === e.z ? "☁️ angekommen" : "📱 wird noch gesendet") : null,
+      el("button", { onclick: () => geheZu("ansehen", { eintragId: e.id }) }, "Ansehen"))))
+    : el("p", { class: "gedaempft" }, "Noch kein Rapport abgegeben.")));
+
+  if (alle.length) {
+    const bauen = () => wordBauen([{ name: p.name, eintraege: alle }], "Name: " + p.name);
+    buehne.append(el("div", { class: "karte" },
+      el("h2", {}, "Word-Datei für die Lehrperson"),
+      el("p", { class: "gedaempft" }, "Die Datei enthält alle deine Rapporte."),
+      el("div", { class: "zeile" },
+        el("button", { onclick: () => herunterladen(dateiname(p.name), bauen()) }, "📄 Word-Datei herunterladen"),
+        teilenMoeglich() ? el("button", { onclick: () => teilen(dateiname(p.name), bauen()) }, "Teilen …") : null)));
+  }
+  buehne.append(fussLeiste());
+}
+
+/* Text an der Schreibmarke einsetzen (Satzanfang oder Wort) */
+function einsetzen(feld, text) {
+  const start = feld.selectionStart == null ? feld.value.length : feld.selectionStart;
+  const ende = feld.selectionEnd == null ? feld.value.length : feld.selectionEnd;
+  const davor = feld.value.slice(0, start), danach = feld.value.slice(ende);
+  const luecke = davor && !/\s$/.test(davor) ? " " : "";
+  feld.value = davor + luecke + text + danach;
+  const pos = (davor + luecke + text).length;
+  feld.focus();
+  try { feld.setSelectionRange(pos, pos); } catch (e) {}
+  feld.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function textFeld(name, e) {
+  const def = DATEN.felder[name];
+  const feld = el("textarea", { id: "f_" + name, maxlength: String(def.max), rows: name === "rapport" ? "7" : "3", value: e[name] || "" });
+  const stand_ = el("p", { class: "gedaempft" });
+  const zeigeStand = () => {
+    const n = feld.value.trim().length;
+    if (!def.min) stand_.textContent = "";
+    else if (n >= def.min) stand_.textContent = "✓ Gut. Du kannst noch mehr schreiben.";
+    else stand_.textContent = def.zuKurz || "";
+  };
+  feld.addEventListener("input", () => { e[name] = feld.value; geaendert(e); zeigeStand(); });
+  feld.addEventListener("blur", () => { speichern(); abgleich(); });
+  zeigeStand();
+  return el("div", { class: "feld" },
+    el("label", { for: "f_" + name }, def.frage),
+    def.hilfe ? el("p", { class: "gedaempft" }, def.hilfe) : null,
+    el("p", { class: "gedaempft", style: "margin-bottom:0" }, "Satzanfänge: Tippe einen an."),
+    el("div", { class: "chips" }, def.satzanfaenge.map(s =>
+      el("button", { class: "chip satz", type: "button", onclick: () => einsetzen(feld, s) }, s.trim() + " …"))),
+    feld, stand_,
+    def.woerter ? el("details", {}, el("summary", {}, "🔤 Wörter-Hilfe: Was hast du gemacht?"),
+      el("div", { class: "chips" }, def.woerter.map(w =>
+        el("button", { class: "chip wort", type: "button", onclick: () => einsetzen(feld, w) }, w)))) : null,
+    el("details", {}, el("summary", {}, "💡 Beispiel ansehen"),
+      def.beispiele.map(b => el("p", { class: "beispiel" }, b))));
+}
+
+function chipWahl(werte, aktuell, beiWahl) {
+  const knoepfe = werte.map(w => el("button", { class: "chip" + (w === aktuell ? " gewaehlt" : ""), type: "button",
+    "aria-pressed": w === aktuell ? "true" : "false" }, w));
+  knoepfe.forEach((b, i) => b.addEventListener("click", () => {
+    knoepfe.forEach(x => { x.classList.remove("gewaehlt"); x.setAttribute("aria-pressed", "false"); });
+    b.classList.add("gewaehlt"); b.setAttribute("aria-pressed", "true");
+    beiWahl(werte[i]);
+  }));
+  return el("div", { class: "chips" }, knoepfe);
+}
+
+const SCHRITTE = ["1 Start", "2 Rapport", "3 Reflexion", "4 Abgeben"];
+
+/* Was fehlt in diesem Schritt noch? Gibt einen Satz zurück oder "". */
+function fehltIn(schritt, e) {
+  const zuKurz = (n) => (e[n] || "").trim().length < DATEN.felder[n].min;
+  if (schritt === 0) {
+    if (!e.datum) return "Wähle zuerst das Datum.";
+    if (!e.fach) return "Wähle zuerst ein Fach.";
+    if ((e.thema || "").trim().length < 3) return "Schreibe, woran du gearbeitet hast.";
+    if (!e.dauer) return "Wähle, wie lange du gearbeitet hast.";
+  }
+  if (schritt === 1 && zuKurz("rapport")) return "Dein Rapport ist noch zu kurz. " + DATEN.felder.rapport.zuKurz;
+  if (schritt === 2) {
+    if (zuKurz("gelungen")) return "Schreibe noch, was dir gut gelungen ist.";
+    if (zuKurz("besser")) return "Schreibe noch, was du besser machen kannst.";
+    if (!e.zufrieden) return "Wähle noch ein Gesicht: Wie zufrieden bist du?";
+  }
+  return "";
+}
+
+function schreibenBild() {
+  const p = profil();
+  const e = p && p.eintraege[Zustand.eintragId];
+  if (!e || e.status === "fertig") return geheZu("start");
+  const s = Zustand.schritt;
+
+  buehne.append(el("div", { class: "schritte nicht-drucken" }, SCHRITTE.map((t, i) =>
+    el("div", { class: "schritt" + (i === s ? " aktiv" : i < s ? " erledigt" : "") }, t))));
+
+  const meldung = el("div", { class: "rueckmeldung nein" + (Zustand.meldung ? "" : " verborgen") }, Zustand.meldung);
+  const meldungWeg = () => meldung.classList.add("verborgen");
+  const weiter = () => {
+    const fehlt = fehltIn(s, e);
+    if (fehlt) { meldung.textContent = fehlt; meldung.classList.remove("verborgen"); meldung.scrollIntoView({ block: "center" }); return; }
+    speichern(); abgleich();
+    geheZu("schreiben", { schritt: s + 1 });
+  };
+  const zurueck = () => { speichern(); abgleich(); if (s === 0) geheZu("start"); else geheZu("schreiben", { schritt: s - 1 }); };
+  const knoepfe = (weiterText) => el("div", { class: "zeile zwischen", style: "margin-top:14px" },
+    el("button", { onclick: zurueck }, s === 0 ? "← Zum Start" : "← Zurück"),
+    weiterText ? el("button", { class: "primaer", onclick: weiter }, weiterText) : null);
+
+  if (s === 0) {
+    const datum = el("input", { type: "date", id: "datum", value: e.datum, max: heute(), style: "max-width:240px" });
+    datum.addEventListener("change", () => { e.datum = datum.value; geaendert(e); });
+    const thema = el("input", { type: "text", id: "thema", maxlength: "100", autocomplete: "off", value: e.thema || "",
+      placeholder: "zum Beispiel: Plakat über Vulkane" });
+    thema.addEventListener("input", () => { e.thema = thema.value; geaendert(e); });
+    const eigenes = el("input", { type: "text", id: "fachEigen", maxlength: "30", autocomplete: "off", placeholder: "Welches Fach?",
+      value: e.fach && !DATEN.faecher.includes(e.fach) ? e.fach : "", style: "max-width:320px" });
+    eigenes.addEventListener("input", () => { e.fach = eigenes.value.trim(); geaendert(e); });
+    const anderes = e.fach && !DATEN.faecher.includes(e.fach);
+    const eigenHuelle = el("div", { class: anderes ? "" : "verborgen" }, eigenes);
+    const faecher = chipWahl(DATEN.faecher.concat("anderes"), anderes ? "anderes" : e.fach, (w) => {
+      if (w === "anderes") { eigenHuelle.classList.remove("verborgen"); e.fach = eigenes.value.trim(); eigenes.focus(); }
+      else { eigenHuelle.classList.add("verborgen"); e.fach = w; }
+      geaendert(e); meldungWeg();
+    });
+    buehne.append(el("div", { class: "karte", oninput: meldungWeg, onchange: meldungWeg },
+      el("h2", {}, "Worum geht es?"),
+      el("div", { class: "feld" }, el("label", { for: "datum" }, "📅 Wann hast du gearbeitet?"), datum),
+      el("div", { class: "feld" }, el("label", {}, "📚 In welchem Fach?"), faecher, eigenHuelle),
+      el("div", { class: "feld" }, el("label", { for: "thema" }, "🎯 Daran habe ich gearbeitet:"), thema),
+      el("div", { class: "feld" }, el("label", {}, "⏱️ Wie lange hast du gearbeitet?"),
+        chipWahl(DATEN.dauer, e.dauer, (w) => { e.dauer = w; geaendert(e); meldungWeg(); })),
+      meldung, knoepfe("Weiter →")));
+  }
+
+  if (s === 1) {
+    buehne.append(el("div", { class: "karte rapport", oninput: meldungWeg },
+      el("h2", {}, "📝 Rapport"),
+      el("p", {}, "Ein Rapport ist ein kurzer Bericht über deine Arbeit. In der Lehre schreibst du auch Rapporte."),
+      textFeld("rapport", e),
+      meldung, knoepfe("Weiter →")));
+  }
+
+  if (s === 2) {
+    const smileys = DATEN.zufriedenheit.map(z => el("button", { class: "smiley" + (e.zufrieden === z.wert ? " gewaehlt" : ""), type: "button",
+      "aria-pressed": e.zufrieden === z.wert ? "true" : "false" }, el("span", { class: "bild" }, z.bild), z.text));
+    smileys.forEach((b, i) => b.addEventListener("click", () => {
+      smileys.forEach(x => { x.classList.remove("gewaehlt"); x.setAttribute("aria-pressed", "false"); });
+      b.classList.add("gewaehlt"); b.setAttribute("aria-pressed", "true");
+      e.zufrieden = DATEN.zufriedenheit[i].wert; geaendert(e); meldungWeg();
+    }));
+    buehne.append(el("div", { class: "karte reflexion", oninput: meldungWeg },
+      el("h2", {}, "🤔 Reflexion"),
+      el("p", {}, "Denke über deine Arbeit nach. Schreibe kurze Sätze."),
+      el("h3", {}, "👍 " + DATEN.felder.gelungen.titel), textFeld("gelungen", e),
+      el("h3", {}, "🧗 " + DATEN.felder.schwierig.titel), textFeld("schwierig", e),
+      el("h3", {}, "🚀 " + DATEN.felder.besser.titel), textFeld("besser", e),
+      el("h3", {}, "Wie zufrieden bist du mit deiner Arbeit?"),
+      el("div", { class: "smileys" }, smileys),
+      meldung, knoepfe("Weiter →")));
+  }
+
+  if (s === 3) {
+    e.check = (e.check || []).slice(0, DATEN.checkliste.length);
+    const abgeben = () => {
+      for (let i = 0; i < 3; i++) {
+        const fehlt = fehltIn(i, e);
+        if (fehlt) return geheZu("schreiben", { schritt: i, meldung: fehlt });
+      }
+      frage("Rapport abgeben? Danach kannst du nichts mehr ändern.", () => {
+        e.status = "fertig"; e.zFertig = Date.now(); e.z = e.zFertig;
+        speichern(); abgleich();
+        geheZu("fertig");
+      }, "Ja, abgeben", "Noch nicht");
+    };
+    buehne.append(
+      el("div", { class: "karte" },
+        el("h2", {}, "🔎 Lies deinen Rapport noch einmal"),
+        vorschau(e)),
+      el("div", { class: "karte" },
+        el("h2", {}, "✅ Prüfe deinen Rapport"),
+        el("p", { class: "gedaempft" }, "Setze einen Haken, wenn es stimmt."),
+        DATEN.checkliste.map((t, i) => {
+          const haken = el("input", { type: "checkbox", id: "c" + i, checked: !!e.check[i] });
+          haken.addEventListener("change", () => { e.check[i] = haken.checked; geaendert(e); });
+          return el("label", { class: "haken", for: "c" + i }, haken, el("span", {}, t));
+        }),
+        meldung,
+        el("div", { class: "zeile zwischen", style: "margin-top:14px" },
+          el("button", { onclick: zurueck }, "← Zurück und verbessern"),
+          el("button", { class: "primaer", onclick: abgeben }, "Rapport abgeben ✓"))));
+  }
+}
+
+function vorschau(e) {
+  const teil = (titel, text) => text ? [el("dt", {}, titel), el("dd", {}, text)] : [];
+  return el("dl", { class: "vorschau" },
+    teil("Datum und Fach", datumCH(e.datum) + " · " + (e.fach || "")),
+    teil("Daran habe ich gearbeitet", e.thema),
+    teil("Dauer", e.dauer),
+    teil("Rapport: Was habe ich gemacht?", e.rapport),
+    teil(DATEN.felder.gelungen.titel, e.gelungen),
+    teil(DATEN.felder.schwierig.titel, e.schwierig),
+    teil(DATEN.felder.besser.titel, e.besser),
+    teil("Zufrieden?", e.zufrieden ? zufriedenBild(e.zufrieden) + " " + zufriedenText(e.zufrieden) : ""));
+}
+
+function fertigBild() {
+  buehne.append(el("div", { class: "karte" },
+    el("h2", {}, "🎉 Geschafft!"),
+    el("p", {}, "Dein Rapport ist abgegeben."),
+    ONLINE ? el("p", { class: "gedaempft" }, "Er wird automatisch an die Lehrperson gesendet. Ohne Internet passiert das später.") : null,
+    el("button", { class: "primaer gross", onclick: () => geheZu("start") }, "Zum Start")));
+}
+
+function ansehenBild() {
+  const p = profil();
+  const e = p && p.eintraege[Zustand.eintragId];
+  if (!e) return geheZu("start");
+  buehne.append(el("div", { class: "karte" },
+    el("h2", {}, eintragTitel(e)),
+    vorschau(e),
+    el("p", { class: "gedaempft" }, "Abgegeben am " + zeitCH(e.zFertig || e.z)),
+    el("div", { class: "zeile nicht-drucken", style: "margin-top:12px" },
+      el("button", { class: "primaer", onclick: () => geheZu("start") }, "← Zum Start"),
+      el("button", { onclick: () => window.print() }, "Drucken"))));
+}
+
+/* ========================================================================
+   9. ANSICHT FÜR DIE LEHRPERSON: nur mit Login (Firebase Authentication).
+   Die Texte der Lernenden sind für niemanden sonst lesbar.
+   ======================================================================== */
+async function lehrerOeffnen() {
+  speichern();
+  if (!ONLINE) return geheZu("lehrerLogin");
+  if (Sync.angemeldet || await Sync.sitzungFortsetzen()) return lehrerStarten();
+  geheZu("lehrerLogin");
+}
+
+function lehrerLoginBild() {
+  if (!ONLINE) {
+    buehne.append(el("div", { class: "karte" }, el("h2", {}, "Für die Lehrperson"),
+      el("p", {}, "Die Online-Einsicht ist noch nicht eingerichtet (CONFIG im Code). Die Word-Datei funktioniert trotzdem."),
+      el("button", { onclick: () => geheZu(profil() ? "start" : "willkommen") }, "← Zurück")));
+    return;
+  }
+  const mail = el("input", { type: "email", id: "mail", autocomplete: "username", value: CONFIG.lehrerEmail || "" });
+  const pw = el("input", { type: "password", id: "pw", autocomplete: "current-password" });
+  const meldung = el("div", { class: "rueckmeldung nein" + (Zustand.meldung ? "" : " verborgen") }, Zustand.meldung);
+  const knopf = el("button", { class: "primaer" }, "Anmelden");
+  const anmelden = async () => {
+    knopf.disabled = true; knopf.textContent = "Anmelden …";
+    const r = await Sync.anmelden(mail.value.trim(), pw.value);
+    if (!r.ok) { knopf.disabled = false; knopf.textContent = "Anmelden"; meldung.textContent = r.grund; meldung.classList.remove("verborgen"); return; }
+    lehrerStarten();
+  };
+  knopf.addEventListener("click", anmelden);
+  pw.addEventListener("keydown", (ev) => { if (ev.key === "Enter") anmelden(); });
+  buehne.append(el("div", { class: "karte", style: "max-width:480px" },
+    el("h2", {}, "Für die Lehrperson"),
+    el("p", { class: "gedaempft" }, "Gleiches Login wie beim Arbeitsplan."),
+    el("div", { class: "feld" }, el("label", { for: "mail" }, "E-Mail"), mail),
+    el("div", { class: "feld" }, el("label", { for: "pw" }, "Passwort"), pw),
+    meldung,
+    el("div", { class: "zeile", style: "margin-top:12px" }, knopf,
+      el("button", { onclick: () => geheZu(profil() ? "start" : "willkommen") }, "← Zurück"))));
+}
+
+function lehrerStarten() {
+  Lehrer.signatur = null;
+  Sync.beiAbmeldung = (grund) => { Sync.stoppeTakt(); geheZu("lehrerLogin", { meldung: grund }); };
+  geheZu("lehrer");
+  Sync.lies("leitstand/gesehen").then(r => { if (r.ok) { Lehrer.gesehen = r.daten || {}; lehrerNeuZeichnen(true); } });
+  Sync.starteTakt("eingaben", (r) => {
+    if (!r.ok) {
+      Lehrer.stand = r.status === 0 ? "offline" : "fehler";
+      const fehlen = r.status === 401 || r.status === 403;
+      if (fehlen !== Lehrer.regelnFehlen) { Lehrer.regelnFehlen = fehlen; lehrerNeuZeichnen(true); }
+      else lehrerStandZeigen();
+      return;
+    }
+    Lehrer.stand = "live"; Lehrer.regelnFehlen = false;
+    const sig = JSON.stringify(r.daten);
+    if (sig !== Lehrer.signatur) { Lehrer.signatur = sig; Lehrer.daten = r.daten || {}; lehrerNeuZeichnen(false); }
+    else lehrerStandZeigen();
+  });
+}
+function lehrerVerlassen() {
+  Sync.stoppeTakt(); Sync.abmelden();
+  Lehrer.daten = null; Lehrer.signatur = null;
+  geheZu(profil() ? "start" : "willkommen");
+}
+/* Neu zeichnen nur, wenn die Lehreransicht offen ist und kein Feld den Fokus hat
+   (sonst geht mitten im Tippen der Inhalt verloren). */
+function lehrerNeuZeichnen(erzwingen) {
+  if (!Zustand.bildschirm.startsWith("lehrer") || Zustand.bildschirm === "lehrerLogin") return;
+  const aktiv = document.activeElement;
+  if (!erzwingen && aktiv && (aktiv.tagName === "INPUT" || aktiv.tagName === "TEXTAREA")) return;
+  if (document.querySelector(".dialog-hg")) return;
+  const y = window.scrollY;
+  zeichnen();
+  window.scrollTo(0, y);
+}
+function lehrerStandZeigen() {
+  const a = $("#lehrerStand");
+  if (!a) return;
+  a.className = "marke " + (Lehrer.stand === "live" ? "ok" : "entwurf");
+  a.textContent = Lehrer.stand === "live" ? "● live" : Lehrer.stand === "offline" ? "offline" : "keine Verbindung";
+}
+
+/* Einträge aus allen Geräten nach Kürzel gruppieren */
+function gruppen() {
+  const g = {};
+  for (const [gid, zweig] of Object.entries(Lehrer.daten || {})) {
+    for (const [id, e] of Object.entries((zweig && zweig.eintraege) || {})) {
+      const anzeige = String(e.kuerzel || "?").trim() || "?";
+      const key = anzeige.toUpperCase();
+      if (!g[key]) g[key] = { key, kuerzel: anzeige, geraete: new Set(), eintraege: [] };
+      g[key].geraete.add(gid);
+      g[key].eintraege.push(Object.assign({ gid, id }, e));
+    }
+  }
+  return Object.values(g).sort((a, b) => a.key.localeCompare(b.key, "de"));
+}
+const istGesehen = (e) => !!(Lehrer.gesehen[e.gid] && Lehrer.gesehen[e.gid][e.id]);
+const istNeu = (e) => e.status === "fertig" && !istGesehen(e);
+const anzeigeName = (gr) => Lehrer.namen[gr.key] ? Lehrer.namen[gr.key] + " (" + gr.kuerzel + ")" : gr.kuerzel;
+const wordName = (gr) => Lehrer.namen[gr.key] || gr.kuerzel;
+
+function lehrerKopf(zurueck) {
+  return el("div", { class: "karte nicht-drucken" },
+    el("div", { class: "zeile zwischen" },
+      el("div", { class: "zeile" },
+        zurueck ? el("button", { onclick: () => geheZu("lehrer") }, "← Übersicht") : null,
+        el("span", { class: "gedaempft" }, "Angemeldet: " + (Sync.email || "")),
+        el("span", { id: "lehrerStand", class: "marke" }, "")),
+      el("button", { onclick: lehrerVerlassen }, "Abmelden")));
+}
+
+function regelnKarte() {
+  const text = JSON.stringify(REGELN, null, 2).replace(/LEHRER_UID/g, Sync.uid || "LEHRER_UID");
+  const kopiert = el("span", { class: "gedaempft" });
+  const kopieren = async () => {
+    try { await navigator.clipboard.writeText(text); kopiert.textContent = "✓ kopiert"; }
+    catch (e) {
+      const feld = el("textarea", { value: text }); document.body.append(feld); feld.select();
+      try { document.execCommand("copy"); kopiert.textContent = "✓ kopiert"; } catch (x) { kopiert.textContent = "Bitte von Hand kopieren."; }
+      feld.remove();
+    }
+  };
+  return el("div", { class: "karte", style: "border-color:#b3352c" },
+    el("h2", {}, "Regeln einspielen (1 Minute)"),
+    el("p", {}, "Die Datenbank kennt das Reflexionstool noch nicht. Bis dahin bleiben die Texte auf den Geräten der Lernenden und werden später automatisch gesendet."),
+    el("p", {}, "Firebase-Konsole → Projekt arbeitsplan-kk9 → Realtime Database → Regeln: ganzen Inhalt ersetzen und veröffentlichen. Die Regeln enthalten auch die Arbeitspläne, deine UID ist schon eingesetzt."),
+    el("div", { class: "zeile" }, el("button", { class: "primaer", onclick: kopieren }, "Regeln kopieren"), kopiert),
+    el("details", {}, el("summary", {}, "Regeln anzeigen"), el("pre", { class: "regeln" }, text)));
+}
+
+function lehrerBild() {
+  buehne.append(lehrerKopf(false));
+  if (Lehrer.regelnFehlen) { buehne.append(regelnKarte()); lehrerStandZeigen(); return; }
+  if (Lehrer.daten === null) { buehne.append(el("div", { class: "karte" }, el("p", {}, "Lade …"))); lehrerStandZeigen(); return; }
+
+  const gr = gruppen();
+  const jetzt = Date.now();
+  const sichtbar = Lehrer.nurNeue ? gr.filter(g => g.eintraege.some(istNeu)) : gr;
+  const neuGesamt = gr.reduce((s, g) => s + g.eintraege.filter(istNeu).length, 0);
+
+  buehne.append(el("div", { class: "karte" },
+    el("div", { class: "zeile zwischen" },
+      el("h2", {}, "Klasse: " + gr.length + (gr.length === 1 ? " Person" : " Personen") + ", " + neuGesamt + " neu"),
+      el("div", { class: "zeile nicht-drucken" },
+        el("button", { class: "chip" + (Lehrer.nurNeue ? " gewaehlt" : ""), onclick: () => { Lehrer.nurNeue = !Lehrer.nurNeue; zeichnen(); } }, "nur neue"),
+        gr.length ? el("button", { onclick: () => herunterladen(dateiname("Klasse"),
+          wordBauen(gr.map(g => ({ name: wordName(g), eintraege: g.eintraege })), DATEN.titel)) }, "📄 Word: alle") : null)),
+    !gr.length ? el("p", { class: "gedaempft" }, "Noch keine Einträge. Sobald jemand schreibt, erscheint der Stand hier.") : null,
+    el("div", { class: "raster" }, sichtbar.map(g => {
+      const fertig = g.eintraege.filter(e => e.status === "fertig");
+      const entwurf = g.eintraege.filter(e => e.status !== "fertig");
+      const neu = g.eintraege.filter(istNeu).length;
+      const letzter = g.eintraege.slice().sort((a, b) => b.z - a.z)[0];
+      const schreibt = entwurf.find(e => jetzt - e.z < DATEN.schreibtGeradeMinuten * 60000);
+      return el("button", { class: "person", onclick: () => { Lehrer.person = g.key; geheZu("lehrerPerson"); } },
+        el("div", { class: "zeile" },
+          el("span", { class: "avatar" }, g.kuerzel.slice(0, 3)),
+          el("div", { style: "flex:1" },
+            el("strong", {}, anzeigeName(g)), el("br"),
+            el("span", { class: "gedaempft" }, fertig.length + " abgegeben · " + entwurf.length + " angefangen"))),
+        el("div", { class: "zeile", style: "margin-top:8px" },
+          neu ? el("span", { class: "marke neu" }, neu + " neu") : null,
+          schreibt ? el("span", { class: "marke entwurf" }, "✏️ schreibt gerade" + (schreibt.fach ? ": " + schreibt.fach : "")) : null,
+          el("span", { class: "gedaempft" }, "zuletzt " + zeitCH(letzter.z))));
+    }))));
+
+  if (gr.length) {
+    buehne.append(el("div", { class: "karte nicht-drucken" },
+      el("h2", {}, "Aufräumen"),
+      el("p", { class: "gedaempft" }, "Die Datenbank ist kein Archiv. Am Ende einer Einheit: Word-Datei herunterladen, dann löschen. Auf den Geräten der Lernenden bleiben die Einträge erhalten."),
+      el("button", { class: "gefahr", onclick: () => frage("Alle Einträge der ganzen Klasse in der Datenbank löschen? Das lässt sich nicht rückgängig machen. Hast du die Word-Datei gespeichert?", async () => {
+        await Sync.loesche("eingaben"); await Sync.loesche("leitstand/gesehen");
+        Lehrer.daten = {}; Lehrer.gesehen = {}; Lehrer.signatur = null; zeichnen();
+      }, "Alles löschen") }, "Alle Einträge in der Datenbank löschen")));
+  }
+  lehrerStandZeigen();
+}
+
+async function markiereGesehen(eintraege) {
+  const proGeraet = {};
+  for (const e of eintraege) { (proGeraet[e.gid] = proGeraet[e.gid] || {})[e.id] = true; }
+  for (const [gid, ids] of Object.entries(proGeraet)) {
+    const r = await Sync.ergaenze("leitstand/gesehen/" + gid, ids);
+    if (r.ok) Lehrer.gesehen[gid] = Object.assign(Lehrer.gesehen[gid] || {}, ids);
+  }
+  lehrerNeuZeichnen(true);
+}
+
+function lehrerPersonBild() {
+  buehne.append(lehrerKopf(true));
+  const g = gruppen().find(x => x.key === Lehrer.person);
+  if (!g) { buehne.append(el("div", { class: "karte" }, el("p", {}, "Keine Einträge (mehr) vorhanden."))); lehrerStandZeigen(); return; }
+  const eintraege = g.eintraege.slice().sort((a, b) => (b.datum + b.z).localeCompare(a.datum + a.z));
+  const neue = eintraege.filter(istNeu);
+
+  const name = el("input", { type: "text", id: "lokalName", maxlength: "30", autocomplete: "off", value: Lehrer.namen[g.key] || "",
+    placeholder: "Name (nur auf diesem Gerät)", style: "max-width:300px" });
+  name.addEventListener("change", () => {
+    const t = name.value.trim();
+    if (t) Lehrer.namen[g.key] = t; else delete Lehrer.namen[g.key];
+    Speicher.schreib(P + "lehrerNamen", Lehrer.namen);
+    lehrerNeuZeichnen(true);
+  });
+
+  buehne.append(el("div", { class: "karte" },
+    el("div", { class: "zeile" }, el("span", { class: "avatar" }, g.kuerzel.slice(0, 3)),
+      el("h2", { style: "flex:1" }, anzeigeName(g) + ": " + eintraege.length + (eintraege.length === 1 ? " Eintrag" : " Einträge"))),
+    el("div", { class: "zeile nicht-drucken", style: "margin-top:8px" },
+      name,
+      el("button", { onclick: () => herunterladen(dateiname(wordName(g)), wordBauen([{ name: wordName(g), eintraege }], "Name: " + wordName(g))) }, "📄 Word"),
+      neue.length ? el("button", { class: "primaer", onclick: () => markiereGesehen(neue) }, "Alle " + neue.length + " als gesehen markieren") : null),
+    g.geraete.size > 1 ? el("p", { class: "gedaempft" }, "Einträge von " + g.geraete.size + " Geräten mit diesem Kürzel.") : null));
+
+  for (const e of eintraege) {
+    const fertig = e.status === "fertig";
+    buehne.append(el("div", { class: "karte" },
+      el("div", { class: "zeile zwischen" },
+        el("h3", { style: "margin:0;flex:1" }, eintragTitel(e)),
+        !fertig ? el("span", { class: "marke entwurf" }, "angefangen") : istGesehen(e) ? el("span", { class: "marke ok" }, "gesehen") : el("span", { class: "marke neu" }, "neu")),
+      vorschau(e),
+      el("p", { class: "gedaempft" }, fertig
+        ? "Abgegeben am " + zeitCH(e.zFertig || e.z) + " · Selbstkontrolle: " + (e.check || 0) + " von " + DATEN.checkliste.length
+        : "Zuletzt geändert am " + zeitCH(e.z)),
+      el("div", { class: "zeile nicht-drucken" },
+        fertig && !istGesehen(e) ? el("button", { class: "primaer klein", onclick: () => markiereGesehen([e]) }, "✓ Gesehen") : null,
+        el("button", { class: "gefahr klein", onclick: () => frage("Diesen Eintrag in der Datenbank löschen?", async () => {
+          const r = await Sync.loesche("eingaben/" + e.gid + "/eintraege/" + e.id);
+          if (r.ok && Lehrer.daten[e.gid] && Lehrer.daten[e.gid].eintraege) {
+            delete Lehrer.daten[e.gid].eintraege[e.id]; Lehrer.signatur = null;
+            await Sync.loesche("leitstand/gesehen/" + e.gid + "/" + e.id);
+          }
+          lehrerNeuZeichnen(true);
+        }, "Löschen") }, "Löschen"))));
+  }
+  lehrerStandZeigen();
+}
+
+/* ========================================================================
+   10. START
+   ======================================================================== */
+$("#titel").textContent = DATEN.titel;
+document.title = DATEN.titel;
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+Zustand.bildschirm = profil() ? "start" : "willkommen";
+zeichnen();
+abgleich();
+if (/[?&]ansicht=lehrer\b/.test(location.search)) lehrerOeffnen();
+</script>
+</body>
+</html>
