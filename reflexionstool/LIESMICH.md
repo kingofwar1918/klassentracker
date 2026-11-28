@@ -42,16 +42,17 @@ Alles steht in `index.html` oben im Block `DATEN`: Fächer, Dauer, Satzanfänge,
 - Datenbank in der EU (europe-west1), Firebase-Projekt `arbeitsplan-kk9` (gleich wie die Arbeitspläne), oberster Pfad `reflexion`.
 - Keine Noten, keine Bewertungen in der Datenbank.
 
-## Einrichtung (einmalig)
+## Einrichtung
 
-Datenbank und Login gibt es schon (Projekt `arbeitsplan-kk9`). Es fehlt nur ein Schritt:
+Erledigt am 28.11.2026: Die Regeln sind in Firebase veröffentlicht (Projekt `arbeitsplan-kk9`), die Online-Einsicht läuft.
 
-1. Lehrer-Adresse öffnen und anmelden. Die App zeigt die rote Karte «Regeln einspielen».
-2. «Regeln kopieren» (die UID ist schon eingesetzt).
-3. Firebase-Konsole → Projekt `arbeitsplan-kk9` → Realtime Database → Regeln: ganzen Inhalt ersetzen → Veröffentlichen.
-4. Die Karte verschwindet von selbst. Wartende Einträge der Lernenden werden automatisch nachgeliefert.
+In Firebase gelten seither genau drei Zweige: `arbeitsplan`, `arbeitsplan-rzg` und `reflexion`. `regeln.json` in diesem Ordner ist dieser Stand, mit `LEHRER_UID` statt der echten UID.
 
-**Wichtig:** `regeln.json` in diesem Ordner ist die **vollständige Fassung für die ganze Datenbank** (Arbeitsplan Deutsch, Arbeitsplan RZG, RZG-Werkstatt und Reflexionstool). Wer später die Regeln aus einem der anderen Tools einspielt, muss den Zweig `reflexion` behalten, sonst kommen keine Rapporte mehr an (sie bleiben dann auf den Geräten und werden nachgeliefert, sobald die Regeln wieder stimmen).
+**Wichtig bei späteren Regel-Updates:**
+
+- Die Regeln in den Ordnern `arbeitsplan`, `arbeitsplan-rzg` und `arbeitsplan-rzg-werkstatt` (und die Kopierkarten dieser Apps) kennen den Zweig `reflexion` nicht. Wer von dort Regeln einspielt, muss `reflexion` aus diesem Ordner übernehmen. Sonst kommen keine Rapporte mehr an. Sie bleiben dann auf den Geräten und werden nachgeliefert, sobald die Regeln wieder stimmen.
+- Der Zweig `arbeitsplan-rzg-werkstatt` ist in Firebase nicht veröffentlicht (Stand 28.11.2026) und steht darum auch nicht in dieser Datei.
+- Fehlen die Regeln einmal, zeigt die Lehreransicht die rote Karte «Regeln einspielen» mit Kopierknopf (UID eingesetzt): Firebase-Konsole → Realtime Database → Regeln → ganzen Inhalt ersetzen → Veröffentlichen.
 
 ## Auf dem iPad
 
@@ -65,12 +66,13 @@ Datenbank und Login gibt es schon (Projekt `arbeitsplan-kk9`). Es fehlt nur ein 
 - 45 Regelfälle gegen die Regeln durchgerechnet (Lernende, fremdes Konto, Lehrperson, bestehende Tools unverändert).
 - 52 Ablaufschritte im Browser: erster Start, Fehleingaben, Satzanfänge, Abgeben, Offline-Puffer, Neuladen, Lehreransicht live, Gesehen, Löschen, Aufräumen, Zustand vor dem Einspielen der Regeln.
 - Word-Dateien geöffnet und gerendert (A4 hoch, Arial 11, Kopfzeile mit zwei Kästen, Fusszeile mit Seitenzahl).
-- Noch offen: Test auf den Schul-iPads und Live-Prüfung der Regeln nach dem Einspielen.
+- Live-Prüfung am 28.11.2026 nach dem Veröffentlichen: 12 Zugriffe gegen die echte Datenbank (ohne Login nichts lesbar, ungültige Einträge abgewiesen, Entwurf schreiben und löschen möglich, Arbeitspläne unverändert lesbar). Der Testeintrag ist wieder gelöscht.
+- Noch offen: Test auf den Schul-iPads (Home-Bildschirm, Word-Download).
 
 ## Dateien
 
 | Datei | Zweck |
 |---|---|
 | `index.html` | die ganze App (vollständig, direkt bearbeitbar) |
-| `regeln.json` | Sicherheitsregeln der ganzen Datenbank, `LEHRER_UID` ersetzen |
+| `regeln.json` | Sicherheitsregeln der ganzen Datenbank (Stand in Firebase), `LEHRER_UID` ersetzen |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Start ohne Netz und Symbol für den Home-Bildschirm |
