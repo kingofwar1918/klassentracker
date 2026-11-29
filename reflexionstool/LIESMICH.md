@@ -46,13 +46,13 @@ Alles steht in `index.html` oben im Block `DATEN`: Fächer, Dauer, Satzanfänge,
 
 Erledigt am 28.11.2026: Die Regeln sind in Firebase veröffentlicht (Projekt `arbeitsplan-kk9`), die Online-Einsicht läuft.
 
-In Firebase gelten seither genau drei Zweige: `arbeitsplan`, `arbeitsplan-rzg` und `reflexion`. `regeln.json` in diesem Ordner ist dieser Stand, mit `LEHRER_UID` statt der echten UID.
+In Firebase gelten seit dem 29.11.2026 vier Zweige: `arbeitsplan`, `arbeitsplan-rzg`, `arbeitsplan-rzg-werkstatt` und `reflexion`.
 
 **Bei späteren Regel-Updates:**
 
-- Seit dem 29.11.2026 enthalten auch die Regeln und Kopierkarten der Tools `arbeitsplan`, `arbeitsplan-rzg` und `arbeitsplan-rzg-werkstatt` den Zweig `reflexion`. Wer von dort Regeln einspielt, behält das Reflexionstool.
-- `regeln.json` in `reflexionstool`, `arbeitsplan` und `arbeitsplan-rzg` ist identisch mit dem Stand in Firebase. Die Datei in `arbeitsplan-rzg-werkstatt` enthält zusätzlich den Zweig `arbeitsplan-rzg-werkstatt`, der in Firebase nicht veröffentlicht ist: Wer von dort einspielt, schaltet die Werkstatt mit frei.
+- `regeln.json` ist in allen vier Ordnern (`arbeitsplan`, `arbeitsplan-rzg`, `arbeitsplan-rzg-werkstatt`, `reflexionstool`) identisch und entspricht dem Stand in Firebase, mit `LEHRER_UID` statt der echten UID. Die Kopierkarten der vier Apps enthalten denselben Text. Einspielen aus jedem Tool behält alle anderen.
 - Kommt ein neues Tool in dieselbe Datenbank, den neuen Zweig in **alle** Regeldateien und Kopiertexte eintragen.
+- Regeln vor einer Änderung zuerst in der Firebase-Konsole lesen und nur ergänzen.
 - Fehlen die Regeln einmal, zeigt die Lehreransicht die rote Karte «Regeln einspielen» mit Kopierknopf (UID eingesetzt): Firebase-Konsole → Realtime Database → Regeln → ganzen Inhalt ersetzen → Veröffentlichen.
 
 ## Auf dem iPad
@@ -68,6 +68,7 @@ In Firebase gelten seither genau drei Zweige: `arbeitsplan`, `arbeitsplan-rzg` u
 - 52 Ablaufschritte im Browser: erster Start, Fehleingaben, Satzanfänge, Abgeben, Offline-Puffer, Neuladen, Lehreransicht live, Gesehen, Löschen, Aufräumen, Zustand vor dem Einspielen der Regeln.
 - Word-Dateien geöffnet und gerendert (A4 hoch, Arial 11, Kopfzeile mit zwei Kästen, Fusszeile mit Seitenzahl).
 - Live-Prüfung am 28.11.2026 nach dem Veröffentlichen: 12 Zugriffe gegen die echte Datenbank (ohne Login nichts lesbar, ungültige Einträge abgewiesen, Entwurf schreiben und löschen möglich, Arbeitspläne unverändert lesbar). Der Testeintrag ist wieder gelöscht.
+- Live-Prüfung am 29.11.2026 nach dem Veröffentlichen des Werkstatt-Zweigs: 12 Zugriffe gegen die echte Datenbank (Werkstatt öffentlich lesbar, privat gesperrt, Arbeitspläne und Reflexionstool unverändert). Der Testeintrag ist wieder gelöscht.
 - Noch offen: Test auf den Schul-iPads (Home-Bildschirm, Word-Download).
 
 ## Dateien
