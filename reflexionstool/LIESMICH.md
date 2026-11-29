@@ -48,10 +48,11 @@ Erledigt am 28.11.2026: Die Regeln sind in Firebase veröffentlicht (Projekt `ar
 
 In Firebase gelten seither genau drei Zweige: `arbeitsplan`, `arbeitsplan-rzg` und `reflexion`. `regeln.json` in diesem Ordner ist dieser Stand, mit `LEHRER_UID` statt der echten UID.
 
-**Wichtig bei späteren Regel-Updates:**
+**Bei späteren Regel-Updates:**
 
-- Die Regeln in den Ordnern `arbeitsplan`, `arbeitsplan-rzg` und `arbeitsplan-rzg-werkstatt` (und die Kopierkarten dieser Apps) kennen den Zweig `reflexion` nicht. Wer von dort Regeln einspielt, muss `reflexion` aus diesem Ordner übernehmen. Sonst kommen keine Rapporte mehr an. Sie bleiben dann auf den Geräten und werden nachgeliefert, sobald die Regeln wieder stimmen.
-- Der Zweig `arbeitsplan-rzg-werkstatt` ist in Firebase nicht veröffentlicht (Stand 28.11.2026) und steht darum auch nicht in dieser Datei.
+- Seit dem 29.11.2026 enthalten auch die Regeln und Kopierkarten der Tools `arbeitsplan`, `arbeitsplan-rzg` und `arbeitsplan-rzg-werkstatt` den Zweig `reflexion`. Wer von dort Regeln einspielt, behält das Reflexionstool.
+- `regeln.json` in `reflexionstool`, `arbeitsplan` und `arbeitsplan-rzg` ist identisch mit dem Stand in Firebase. Die Datei in `arbeitsplan-rzg-werkstatt` enthält zusätzlich den Zweig `arbeitsplan-rzg-werkstatt`, der in Firebase nicht veröffentlicht ist: Wer von dort einspielt, schaltet die Werkstatt mit frei.
+- Kommt ein neues Tool in dieselbe Datenbank, den neuen Zweig in **alle** Regeldateien und Kopiertexte eintragen.
 - Fehlen die Regeln einmal, zeigt die Lehreransicht die rote Karte «Regeln einspielen» mit Kopierknopf (UID eingesetzt): Firebase-Konsole → Realtime Database → Regeln → ganzen Inhalt ersetzen → Veröffentlichen.
 
 ## Auf dem iPad

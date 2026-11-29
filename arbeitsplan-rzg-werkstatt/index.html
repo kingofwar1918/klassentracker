@@ -2803,6 +2803,8 @@ const DATEN = {
 };
 
 /* Sicherheitsregeln der Datenbank (gleich wie regeln.json im Repository).
+   Seit 29.11.2026 mit dem Zweig /reflexion (Reflexionstool Kleinklasse), damit er
+   beim Einspielen aus dieser App erhalten bleibt.
    Die App zeigt sie im Bereich «Bearbeiten» mit deiner UID an, zum Kopieren. */
 const REGELN = {
   "rules": {
@@ -3021,6 +3023,73 @@ const REGELN = {
         "$sonst": {
           ".validate": false
         }
+      }
+    },
+    "reflexion": {
+      "eingaben": {
+        ".read": "auth != null && auth.uid === 'LEHRER_UID'",
+        ".write": "auth != null && auth.uid === 'LEHRER_UID'",
+        "$geraet": {
+          ".validate": "$geraet.matches(/^[0-9a-z]{20,40}$/)",
+          "eintraege": {
+            "$id": {
+              ".write": "$geraet.matches(/^[0-9a-z]{20,40}$/) && (!data.exists() || data.child('status').val() !== 'fertig' || (newData.child('kuerzel').val() === data.child('kuerzel').val() && newData.child('datum').val() === data.child('datum').val() && newData.child('status').val() === data.child('status').val() && newData.child('z').val() === data.child('z').val() && newData.child('zFertig').val() === data.child('zFertig').val() && newData.child('fach').val() === data.child('fach').val() && newData.child('thema').val() === data.child('thema').val() && newData.child('dauer').val() === data.child('dauer').val() && newData.child('rapport').val() === data.child('rapport').val() && newData.child('gelungen').val() === data.child('gelungen').val() && newData.child('schwierig').val() === data.child('schwierig').val() && newData.child('besser').val() === data.child('besser').val() && newData.child('zufrieden').val() === data.child('zufrieden').val() && newData.child('check').val() === data.child('check').val()))",
+              ".validate": "$id.matches(/^e[0-9a-z]{8,20}$/) && newData.hasChildren(['kuerzel', 'datum', 'status', 'z'])",
+              "kuerzel": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+              },
+              "datum": {
+                ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+              },
+              "status": {
+                ".validate": "newData.isString() && (newData.val() === 'entwurf' || newData.val() === 'fertig')"
+              },
+              "z": {
+                ".validate": "newData.isNumber()"
+              },
+              "zFertig": {
+                ".validate": "newData.isNumber()"
+              },
+              "fach": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "thema": {
+                ".validate": "newData.isString() && newData.val().length <= 120"
+              },
+              "dauer": {
+                ".validate": "newData.isString() && newData.val().length <= 30"
+              },
+              "rapport": {
+                ".validate": "newData.isString() && newData.val().length <= 2000"
+              },
+              "gelungen": {
+                ".validate": "newData.isString() && newData.val().length <= 800"
+              },
+              "schwierig": {
+                ".validate": "newData.isString() && newData.val().length <= 800"
+              },
+              "besser": {
+                ".validate": "newData.isString() && newData.val().length <= 800"
+              },
+              "zufrieden": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3"
+              },
+              "check": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10"
+              },
+              "$sonst": {
+                ".validate": false
+              }
+            }
+          },
+          "$sonst": {
+            ".validate": false
+          }
+        }
+      },
+      "leitstand": {
+        ".read": "auth != null && auth.uid === 'LEHRER_UID'",
+        ".write": "auth != null && auth.uid === 'LEHRER_UID'"
       }
     }
   }
