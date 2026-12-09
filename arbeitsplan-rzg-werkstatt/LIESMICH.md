@@ -1,6 +1,6 @@
 # Arbeitsplan RZG KK9 · Werkstatt (1914-1945)
 
-Eigener Online-Arbeitsplan für die **Werkstatt-Fassung** der RZG-Einheit «Vom Ersten zum Zweiten Weltkrieg 1914-1945» (DL01-DL18, Pflichtposten P, Wahlposten ★, Exit-Ticket, Lernkontrollen in DL 6, 11 und 18). Er ist eine Kopie von `../arbeitsplan-rzg` mit eigenem Datenbereich. **Der bisherige RZG-Tracker und der Deutsch-Tracker bleiben unverändert.**
+Eigener Online-Arbeitsplan für die **Werkstatt-Fassung** der RZG-Einheit «Vom Ersten zum Zweiten Weltkrieg 1914-1945» (Praktikum nach GK V7: 15 DL von der Start-DL DL00 bis DL18 mit DL09a/b und DL10a/b, Pflichtposten P, Wahlposten ★, Exit-Ticket, Lernkontrollen in DL 11 und 18). Er ist eine Kopie von `../arbeitsplan-rzg` mit eigenem Datenbereich. **Der bisherige RZG-Tracker und der Deutsch-Tracker bleiben unverändert.**
 
 **Adresse:** https://kingofwar1918.github.io/klassentracker/arbeitsplan-rzg-werkstatt/ · Beamer: `…/arbeitsplan-rzg-werkstatt/?beamer=1`
 
@@ -21,7 +21,7 @@ Pro DL: Input (Rückblick, Wissensbite, Kurzinput), Startauftrag, Pflichtposten 
 1. Erledigt am 17.11.2026: Der Ordner `arbeitsplan-rzg-werkstatt` liegt im Repository `klassentracker`. GitHub Pages veröffentlicht Änderungen nach 1-2 Minuten.
 2. Adresse öffnen → Tab «Lehrperson» → mit dem Lehrer-Konto anmelden (wie Deutsch und RZG).
 3. Rote Karte «Regeln einspielen» → «Regeln kopieren» → Firebase-Konsole → Realtime Database → Regeln: ganzen Inhalt ersetzen → «Veröffentlichen» → in der App «Erneut prüfen».
-4. «Arbeitsplan aus Vorlage laden» (DL01-DL18).
+4. «Arbeitsplan aus Vorlage laden» (15 DL, Daten 07.01.2027 bis 20.05.2027 schon eingetragen). Der Knopf erscheint nur, solange die Datenbank leer ist. Steht dort noch ein älterer Plan (DL01-DL18), zuerst unter Bearbeiten «Alles löschen» (vor dem Praktikum gibt es noch keinen Stand der Klasse), dann laden.
 5. Bearbeiten → Lernende → echte Namen eintragen (nur auf diesem Gerät) → «Link kopieren» → neuen Klassenlink posten. Jedes iPad öffnet ihn einmal.
 6. Kontrolle: Deutsch- und RZG-Tracker kurz öffnen; beide zeigen ihren Stand wie vorher.
 
@@ -29,3 +29,9 @@ Pro DL: Input (Rückblick, Wissensbite, Kurzinput), Startauftrag, Pflichtposten 
 Wie im RZG-Tracker: in Datenbank und Repository nur Farbnamen, keine Namen. Ende der Einheit: CSV «Daten» und «💡 Interessen» exportieren, dann «Alles löschen» (löscht nur den Werkstatt-Bereich).
 
 Gebaut mit `bauen_werkstatt.py` aus `arbeitsplan-rzg/index.html` (Stand ffe7f92) und den Werkstatt-Heften DL 1-18 (12.11.2026). Geprüft: Regeln der bisherigen Bereiche identisch mit dem Deutsch- und dem RZG-Tracker im Repository; Demo-Modus im Browser (Mein Plan, Klasse, Lehrperson) ohne Fehler. Ein Test gegen die echte Datenbank war hier nicht möglich. Stand 17.11.2026: Regeln nochmals mit dem Repository verglichen (Deutsch- und RZG-Tracker, Stand 7884b91): gleich.
+
+## Stand 10.12.2026: Vorlage nach GK V7
+- 15 DL: DL00 Start (Versailles, Rollenspiel, Lernlandkarte), DL07, DL08, DL09a, DL09b, DL10a, DL10b, DL11-DL18, mit Datum aus dem GK V7. DL01-DL06 (Teil 1) sind nicht mehr in der Vorlage.
+- Produkt 1 und Lernapp entfernt; neu Bildkarten-Posten (DL 7 W3, DL 8 W5, DL 9a W4, DL 9b W4, DL 10a W4, DL 10b W4, DL 11 W3/W4, DL 13 W1, DL 14 W3, DL 15 W2) mit Kartennummern unter «Wo». DL 17 ohne Vortrag und Feedback (P3 = Artikel 1).
+- Interessenfragen: DL00 die drei Fragen aus DL 6 (Wissensbite DL 7), DL09a die Fragen aus DL 9, DL09b die Fragen aus DL 10. DL10a und DL10b haben noch keine Fragen; ihr Abschluss lautet nur «Exit-Ticket». Eigene Fragen lassen sich in der App unter Bearbeiten ergänzen.
+- Nur `DATEN.vorlage`, der Kommentar dazu und der Text der Einrichtungskarte haben sich geändert; Regeln, Datenbankpfad und Programmcode sind gleich.
