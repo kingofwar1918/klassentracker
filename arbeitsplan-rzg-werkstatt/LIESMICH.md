@@ -35,3 +35,7 @@ Gebaut mit `bauen_werkstatt.py` aus `arbeitsplan-rzg/index.html` (Stand ffe7f92)
 - Produkt 1 und Lernapp entfernt; neu Bildkarten-Posten (DL 7 W3, DL 8 W5, DL 9a W4, DL 9b W4, DL 10a W4, DL 10b W4, DL 11 W3/W4, DL 13 W1, DL 14 W3, DL 15 W2) mit Kartennummern unter «Wo». DL 17 ohne Vortrag und Feedback (P3 = Artikel 1).
 - Interessenfragen: DL00 die drei Fragen aus DL 6 (Wissensbite DL 7), DL09a die Fragen aus DL 9, DL09b die Fragen aus DL 10. DL10a und DL10b haben noch keine Fragen; ihr Abschluss lautet nur «Exit-Ticket». Eigene Fragen lassen sich in der App unter Bearbeiten ergänzen.
 - Nur `DATEN.vorlage`, der Kommentar dazu und der Text der Einrichtungskarte haben sich geändert; Regeln, Datenbankpfad und Programmcode sind gleich.
+
+## Stand 22.12.2026: Bildkarten-Posten zu zweit
+- DL 13 W1, DL 14 W3 und DL 15 W2 heissen in der Vorlage neu «zu zweit (oder allein)». Sonst ist nichts geändert.
+- Ist der Arbeitsplan schon aus der Vorlage in die Datenbank geladen, ändert die neue Datei ihn nicht: dort die drei Texte unter «Bearbeiten» anpassen oder den Plan neu laden.
