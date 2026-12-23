@@ -39,3 +39,8 @@ Gebaut mit `bauen_werkstatt.py` aus `arbeitsplan-rzg/index.html` (Stand ffe7f92)
 ## Stand 22.12.2026: Bildkarten-Posten zu zweit
 - DL 13 W1, DL 14 W3 und DL 15 W2 heissen in der Vorlage neu «zu zweit (oder allein)». Sonst ist nichts geändert.
 - Ist der Arbeitsplan schon aus der Vorlage in die Datenbank geladen, ändert die neue Datei ihn nicht: dort die drei Texte unter «Bearbeiten» anpassen oder den Plan neu laden.
+
+## Stand 23.12.2026: Interessenfragen DL 10a und DL 10b
+- DL10a: Baby auf dem Titelbild, Olympia 1936, falsche Bilder im Netz (Wissensbites in PPT DL 10b). DL10b: Jugendliche gegen die HJ, Künstler gegen Hitler, Genf 1932 (Wissensbites in PPT DL 11). Der Abschluss heisst neu «Exit-Ticket, 💡 Frage wählen».
+- DL09a, DL09b, DL10a, DL10b verweisen auf die Vertiefungskarten DL 9a, 9b, 10a und 10b.
+- Ist der Plan schon geladen: in «Bearbeiten» die Interessenfragen aus der Vorlage laden.
