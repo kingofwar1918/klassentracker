@@ -44,3 +44,7 @@ Gebaut mit `bauen_werkstatt.py` aus `arbeitsplan-rzg/index.html` (Stand ffe7f92)
 - DL10a: Baby auf dem Titelbild, Olympia 1936, falsche Bilder im Netz (Wissensbites in PPT DL 10b). DL10b: Jugendliche gegen die HJ, Künstler gegen Hitler, Genf 1932 (Wissensbites in PPT DL 11). Der Abschluss heisst neu «Exit-Ticket, 💡 Frage wählen».
 - DL09a, DL09b, DL10a, DL10b verweisen auf die Vertiefungskarten DL 9a, 9b, 10a und 10b.
 - Ist der Plan schon geladen: in «Bearbeiten» die Interessenfragen aus der Vorlage laden.
+
+## Stand 23.12.2026: Lernapps verlinkt
+- DL07 bis DL15, DL17 und DL18 haben neu den freiwilligen Zusatz «Lernapp, Kapitel …» mit Knopf «📱 Lernapp öffnen» (DL16 bewusst nicht). Die Apps liegen im Repository `Lernapps`: `rzg-zwischenkriegszeit/` und `rzg-ns-zweiter-weltkrieg/`.
+- Schon geladener Plan: Auftrag unter «Bearbeiten» von Hand ergänzen; unter «Wo» «Lernapp Zwischenkriegszeit» oder «Lernapp Zweiter Weltkrieg» eintragen, dann erscheint der Knopf.
