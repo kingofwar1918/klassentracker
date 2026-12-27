@@ -1510,7 +1510,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeDlg(); 
   Sync.beiNeuemToken = rt => lsSet(LSRT, rt);
   Sync.beiAbmeldung = grund => { lsSet(LSRT, null); toast(grund); render(); };
   if (ROLE === "lp") {
-    S = migrate(lsGet(LS)) || defaultState(); D = S; render();
+    S = migrate(lsGet(LS)) || defaultState(); D = S;
+    /* fehlende Namen aus dem Link oder dem Archiv dieses Geräts ergänzen, der Plan bleibt unberührt */
+    { const arch = lsGet(LSA, {}) || {}; S.students.forEach(s => { if (s.name && s.name !== "Unbekannt") return; const n = [LINKNAMES[s.id], arch[s.id] && arch[s.id].name].find(x => x && x !== "Unbekannt"); if (n) s.name = n; }); }
+    render();
     purgeQueue();
     if (ONLINE && lsGet(LSRT)) { const r = await Sync.erneuern(lsGet(LSRT)); if (r.ok) afterLoginLP(r.uid);
       else if (r.status === 0) { NET.ok = false; render(); const retry = setInterval(async () => { if (Sync.angemeldet) { clearInterval(retry); return; } const x = await Sync.erneuern(lsGet(LSRT)); if (x.ok) { clearInterval(retry); NET.ok = true; afterLoginLP(x.uid); } else if (x.status !== 0) { clearInterval(retry); lsSet(LSRT, null); render(); } }, 30000); }
