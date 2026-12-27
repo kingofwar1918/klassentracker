@@ -34,7 +34,7 @@ Meldet sich ein Leitungskonto an, das noch nicht in den Regeln steht, zeigt die 
 
 ## GitHub Pages
 
-`index.html` als Ordner `skilager/` ins Repository `klassentracker` legen (wie `arbeitsplan/`). `regeln.json` und `LIESMICH.md` dürfen mit, sie enthalten keine Namen. **Kein Backup und keine Namensliste ins Repository.** Pages hält alte Versionen bis 10 Minuten im Zwischenspeicher: Geräte danach einmal neu laden.
+`index.html` als Ordner `skilager/` ins Repository `klassentracker` legen (wie `arbeitsplan/`). Die Schriftdatei `archivo.woff2` muss im selben Ordner liegen (freie Lizenz, `archivo-LIZENZ.txt`; keine Verbindung zu Google Fonts mehr). `regeln.json` und `LIESMICH.md` dürfen mit, sie enthalten keine Namen. **Kein Backup und keine Namensliste ins Repository.** Pages hält alte Versionen bis 10 Minuten im Zwischenspeicher: Geräte danach einmal neu laden.
 
 ## Prüfen, bevor die Links rausgehen
 
@@ -49,6 +49,7 @@ Geprüft vor der Übergabe: Regelprüfskript ohne Fehler; im Firebase-Emulator 2
 
 ## Bedienung im Lager
 
+- **Berg:** Jede Gruppe hat eine Fahne auf der Höhe ihres Niveaus, die Zahl zeigt die Personen. Fahne antippen springt zur Gruppe; am Laptop lassen sich Namen direkt auf eine Fahne ziehen. Im Appell reicht die Piste bis ins Tal, sobald alle da sind.
 - **Einteilen:** Bei einer Gruppe «Ziel» antippen, dann alle Namen antippen, die dorthin gehören. Ohne Ziel öffnet ein Namen das Menü mit allen Gruppen, Bourbaki und dem Verlauf. Am Laptop geht auch Ziehen.
 - **Niveaus:** Höhere Nummer = stärker. Unter Einrichten → Niveaus mit «+ Anfänger 3 (stärker)» oder «+ unten einfügen» ergänzen; Gruppen bleiben richtig zugeordnet, nur die Nummern rücken.
 - **Neuer Tag:** «+ Tag» übernimmt Gruppen, Bourbaki und Ämtli. Erst «Für Schüler/innen freigeben» macht ihn für die Schüler/innen sichtbar (grüner Punkt). Die Leitung sieht alle Tage sofort.
