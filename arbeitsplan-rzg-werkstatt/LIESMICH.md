@@ -48,3 +48,7 @@ Gebaut mit `bauen_werkstatt.py` aus `arbeitsplan-rzg/index.html` (Stand ffe7f92)
 ## Stand 23.12.2026: Lernapps verlinkt
 - DL07 bis DL15, DL17 und DL18 haben neu den freiwilligen Zusatz «Lernapp, Kapitel …» mit Knopf «📱 Lernapp öffnen» (DL16 bewusst nicht). Die Apps liegen im Repository `Lernapps`: `rzg-zwischenkriegszeit/` und `rzg-ns-zweiter-weltkrieg/`.
 - Schon geladener Plan: Auftrag unter «Bearbeiten» von Hand ergänzen; unter «Wo» «Lernapp Zwischenkriegszeit» oder «Lernapp Zweiter Weltkrieg» eintragen, dann erscheint der Knopf.
+
+## Stand 28.12.2026: Lernspiel verlinkt
+- DL07 bis DL15, DL17 und DL18 haben neu den freiwilligen Wahlposten «Lernspiel» mit Knopf «🎮 Lernspiel öffnen» (DL16 bewusst nicht).
+- Schon geladener Plan: Auftrag unter «Bearbeiten» von Hand ergänzen; unter «Wo» «Lernspiel Zwischen den Kriegen» eintragen, dann erscheint der Knopf.
